@@ -6,20 +6,21 @@ import { Device, Scene, Shot } from "../look/device";
 import { GetKrovvi, LookShell } from "../look/shell";
 
 /**
- * krovvi.com, as the app is on 19 November 2026 (the owner: "the website is very old, the screenshots are outdated ...
- * significantly impressive, from animations to showing the app much better, and showing actual stuff that we have now").
- * Every screen on the page is the real app, taken that day at the phone's own sharpness, and the phones are drawn
- * nearly as big as a phone in the hand.
- *   1. the name huge, and the app in front of it: Krovvi has just texted about your interview; you answer with one tap
- *      and see its real reply, and the page remembers what you said;
- *   2. a friend first: a night sheet slides over, and one phone shows it listening, checking in, cheering, remembering
- *      and keeping your days;
- *   3. it plays: the games themselves, side by side, moving as you scroll;
- *   4. just say it: one real chat you scroll through inside a phone that stays put, each thing you say becoming its own
- *      card (water, skin care, focus, sleep, food, a workout, reading, money, study);
- *   5. the whole picture: the phone swipes between the apps those cards open;
- *   6. the end: the night again, and the phone on a stage under one white light, celebrating your news;
+ * krovvi.com, made for the phone first (27 November 2026; the owner: "we changed a lot on the ui that should be changed
+ * in photos screenshots ... especially on phone ... it must be much much better"). Every screen on the page is the real
+ * app, taken from today's app at the phone's own sharpness.
+ *   1. the name huge, and the app in front of it: Krovvi texts first about your interview while you watch; you answer
+ *      with one tap and see its real reply, and the page remembers what you said;
+ *   2. a friend first: a night sheet where one phone plays the app's own moments one after another, the way stories
+ *      play on a phone (a mark for each fills as its film runs; a tap goes on, a hold waits);
+ *   3. it plays: the games themselves, in a row you swipe on a phone and that moves with the scroll on a computer;
+ *   4. just say it: one real chat, each thing you say becoming its own card; then what you can ask for, answered
+ *      with the real thing (a chart, the weather, shoes in your size);
+ *   5. the whole picture: a deck of the apps' own pages on each app's own deep colour. On a phone it deals itself
+ *      and follows your finger; on a computer the scroll deals it;
+ *   6. the end: the night again, and the phone on a stage under one white light;
  *   7. the foot, in the same night.
+ * Nothing on a phone is moved by the scroll through script: what moves there is a film, a transition, or your finger.
  * The words talk to you about your day, in plain words (the owner's copy rule: your problem, not "Krovvi does X").
  */
 
@@ -30,54 +31,51 @@ const PICKS = [
   { id: "low", label: "not great, honestly" },
 ];
 
-/** A friend first: each step and the app's screen that shows it. */
+/** A friend first: each moment, the tab that names it, and the app's screen that shows it. */
 const STEPS = [
   {
-    c: 1,
     tab: "Vent",
     h: ["Bad day?", "Vent."],
-    long: "Tell it everything. It listens, it's on your side, and it won't hand you a list of tips.",
-    short: "Tell it everything. It listens, and it's on your side.",
+    line: "Tell it everything. It listens, and it's on your side.",
     scene: "vent",
     alt: "You: worst day. my manager just presented my idea to the whole team like it was his. Krovvi: wait, the one you stayed late for all last week? that's not okay. i'd be furious too. do you want to vent, or do you want a distraction?",
   },
   {
-    c: 2,
     tab: "Check-ins",
     h: ["It checks", "in on you."],
-    long: "After a long week, it asks how you're holding up. Then it helps, like moving tomorrow's early run so you can sleep in.",
-    short: "It asks how you're holding up. Then it helps.",
+    line: "It asks how you're holding up. Then it helps.",
     scene: "checkin",
     alt: "Krovvi: you've had a long week. how are you holding up? You: honestly, tired. Krovvi: then tonight's a couch night. want me to move tomorrow's 7am run to saturday, so you can sleep in?",
   },
   {
-    c: 3,
     tab: "Good news",
-    h: ["Good news?", "It celebrates with you."],
-    long: "Tell it the big thing first. It was there for the nerves, so it's as happy as you are when the call comes.",
-    short: "It was there for the nerves, so it's as happy as you are.",
+    h: ["Good news?", "It celebrates."],
+    line: "It was there for the nerves, so it's as happy as you are.",
     scene: "news",
     alt: "You: THEY CALLED. I GOT THE JOB. Confetti falls. Krovvi: no way. i knew it. you walked in ready and they saw it. when do you start?",
   },
   {
-    c: 4,
     tab: "Memory",
     h: ["Tell it", "once."],
-    long: "Say something one time and it remembers. Months later, it brings it up right when it matters.",
-    short: "Say it once. Months later, it still remembers.",
+    line: "Say it once. Months later, it still remembers.",
     scene: "memory",
     alt: "You: what should i get sara for her birthday? Krovvi: pottery! you told me in june: sara keeps saying she wants to try pottery. there's a beginners class near her on saturday mornings. want the link?",
   },
   {
-    c: 5,
+    tab: "Voice",
+    h: ["No typing?", "Just talk."],
+    line: "Send a voice note. It answers in a voice of its own.",
+    scene: "voice",
+    alt: "You send Krovvi a voice note, and it answers with a voice note of its own.",
+  },
+  {
     tab: "Your days",
     h: ["It keeps", "your days."],
-    long: "Every day you tell it becomes a page of its own, with a picture drawn for it. Go back to any of them.",
-    short: "Every day you tell it becomes a page, with its own picture.",
+    line: "Every day you tell it becomes a page, with its own picture.",
     scene: "days",
     alt: "Days, in Krovvi. A flame for each day of the week. Today: The bank said yes. The flat is happening. Under it, Thursday's page with the picture Krovvi drew for it.",
   },
-];
+].filter((s) => hasStill(s.scene) || hasFilm(s.scene));
 
 /** It plays: the games as they stand in the app, each in the middle of a round. */
 const GAMES = [
@@ -93,19 +91,28 @@ const GAMES = [
   { name: "game-countries-mid", title: "Countries" },
 ];
 
-/** Just say it: what you said, and what it became. Each picture is the exchange itself, cut out of the app's chat. */
+/**
+ * Just say it: what you said, and what it became. Each picture is the exchange itself, cut out of the app's chat.
+ * `m` marks the ones a phone shows (there the chat is the page, at the app's own size: six is a full scroll already);
+ * `ask` marks what you ask for instead of tell, answered with the real thing.
+ */
 const SAID = [
-  { key: "water", name: "Water", line: "A glass, counted. One tap adds the next.", said: "just had a glass of water" },
+  { key: "water", name: "Water", line: "A glass, counted. One tap adds the next.", said: "just had a glass of water", m: true },
   { key: "skin", name: "Skin care", line: "Your routine, a tap for each step.", said: "did my cleanser and vitamin c" },
-  { key: "focus", name: "Focus", line: "A timer that starts when you say go.", said: "focus 25 minutes on my essay" },
+  { key: "focus", name: "Focus", line: "A timer that starts when you say go.", said: "focus 25 minutes on my essay", m: true },
   { key: "sleep", name: "Sleep", line: "Last night, kept with your week.", said: "slept at 11:40, up at 6:50" },
   { key: "meal", name: "Food", line: "Lunch, with its numbers worked out.", said: "had a chicken wrap for lunch" },
   { key: "fitness", name: "Workouts", line: "Today's session, and your week so far.", said: "did 45 minutes of yoga" },
   { key: "reading", name: "Reading", line: "Your pages, against what you aimed for.", said: "read 12 pages of dune" },
-  { key: "money", name: "Money", line: "What you spent, and what's left.", said: "cinema was 21.75, and 33.55 at zara" },
+  { key: "money", name: "Money", line: "What you spent, and what's left.", said: "cinema was 21.75, and 33.55 at zara", m: true },
   { key: "study", name: "Study", line: "Flashcards, made from your course.", said: "make me flashcards for linkage" },
-  { key: "shop", name: "Shopping", line: "Found in real shops, in your size.", said: "i need running shoes for my daily road runs. i wear 43" },
-];
+  { key: "month", name: "Your month", line: "Where the money went, drawn for you.", said: "how's my month looking?", m: true, ask: true },
+  { key: "weight", name: "On track?", line: "Your line against the plan.", said: "am i on track?", ask: true },
+  { key: "weather", name: "Weather", line: "The week ahead, where you are.", said: "weather this week?", m: true, ask: true },
+  { key: "shop", name: "Shopping", line: "Found in real shops, in your size.", said: "i need running shoes for my daily road runs. i wear 43", m: true, ask: true },
+].filter((x) => hasStill(`x-${x.key}`) && !!sizeOf(`x-${x.key}`));
+/** Where what you ask for begins: a phone puts a line of its own there. */
+const FIRST_ASK = SAID.findIndex((x) => x.ask);
 
 /**
  * The whole picture: the apps those cards open, each the app's own page, and the app's own colour for its ground. In an
@@ -162,6 +169,8 @@ function Hero() {
   return (
     <section className="hero" id="top">
       <div className="hero-in" id="heroIn">
+        {/* the name and its line: one piece on a phone (it holds still while the phone comes up over it) */}
+        <div className="hero-top">
         <h1 className="atitle" id="atitle" aria-label="Krovvi, your super friend.">
           <span className="ln" aria-hidden="true">
             <Letters text="your super" from={0} />
@@ -170,6 +179,9 @@ function Hero() {
             <Letters text="friend." from={10} />
           </span>
         </h1>
+        {/* a phone's first screen: what it is in one line, then the app itself */}
+        <p className="aline">An AI that gets things done, and is there when you need to talk.</p>
+        </div>
         <div className="hero-ph" id="heroPh">
           <Device>
             <div className="sc on" id="heroScr" data-show="a">
@@ -222,42 +234,47 @@ function Hero() {
 function Friend() {
   return (
     <section className="fr sheet" id="friend" data-mode="dark" aria-label="A friend first">
-      <div className="fr-track" id="frTrack">
-        <div className="fr-pin" id="frPin" data-c="0">
-          <div className="fr-words" id="frWords">
-            <div className="fw mid on" data-c="0">
-              <h2 className="fh">
-                <Rise lines={["A friend", "first."]} />
-              </h2>
-              <p className="fl">You don&apos;t open a friend&apos;s chat for a task. You open it all day.</p>
-            </div>
-            {STEPS.map((s) => (
-              <div key={s.c} className="fw" data-c={s.c}>
-                <h2 className="fh">
-                  <Rise lines={s.h} />
-                </h2>
-                <p className="fl">
-                  <span className="long">{s.long}</span>
-                  <span className="short">{s.short}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className="fr-ph" id="frPh">
-            <Device>
-              {STEPS.map((s) => (
-                <Scene key={s.c} name={s.scene} alt={s.alt} />
-              ))}
-            </Device>
-          </div>
-          <div className="fr-steps" id="frSteps" role="group" aria-label="A friend first">
-            <i className="fs-hl" aria-hidden="true" />
-            {STEPS.map((s) => (
-              <button key={s.c} type="button" data-c={s.c}>
-                {s.tab}
+      <header className="fr-head">
+        <h2 className="fr-h rise" data-in>
+          <Rise lines={["A friend", "first."]} />
+        </h2>
+        <p className="fr-p fade" data-in>
+          You don&apos;t open a friend&apos;s chat for a task. You open it all day.
+        </p>
+      </header>
+      {/* one phone, the app's own moments one after another: a mark for each fills as its film runs */}
+      <div className="st" id="st">
+        <div className="st-side">
+          <div className="st-bars" id="stBars" role="tablist" aria-label="A friend first">
+            <i className="st-hl" aria-hidden="true" />
+            {STEPS.map((s, i) => (
+              <button key={s.scene} type="button" role="tab" aria-selected={i === 0} className={i === 0 ? "on" : ""} data-i={i}>
+                <i aria-hidden="true">
+                  <b />
+                </i>
+                <span>{s.tab}</span>
               </button>
             ))}
           </div>
+          <div className="st-words" id="stWords">
+            {STEPS.map((s, i) => (
+              <div key={s.scene} className={`sw${i === 0 ? " on" : ""}`} data-i={i}>
+                <h3 className="st-h">
+                  <Rise lines={s.h} />
+                </h3>
+                <p className="st-l">{s.line}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="st-ph" id="stPh">
+          <Device>
+            {STEPS.map((s, i) => (
+              <Scene key={s.scene} name={s.scene} alt={s.alt} className={i === 0 ? "on" : ""} />
+            ))}
+          </Device>
+          <button type="button" className="st-go prev" id="stPrev" aria-label="The moment before" />
+          <button type="button" className="st-go next" id="stNext" aria-label="The next moment" />
         </div>
       </div>
     </section>
@@ -336,11 +353,18 @@ function Said() {
             </div>
           </div>
           <ol className="say-feed" id="sayFeed">
-            {SAID.map((x) => {
+            {SAID.map((x, i) => {
               const size = sizeOf(`x-${x.key}`);
-              if (!size || !hasStill(`x-${x.key}`)) return null;
+              if (!size) return null;
               return (
-                <li key={x.key} data-x={x.key}>
+                <Fragment key={x.key}>
+                {i === FIRST_ASK && (
+                  <li className="say-ask" aria-hidden="true">
+                    <b>Or just ask.</b>
+                    <span>It answers with the real thing: a chart, the weather, shoes in your size.</span>
+                  </li>
+                )}
+                <li data-x={x.key} data-m={x.m ? "" : undefined}>
                   <span className="say-tag" aria-hidden="true">
                     <b>{x.name}</b>
                     <span>{x.line}</span>
@@ -361,6 +385,7 @@ function Said() {
                     {hasFilm(`x-${x.key}`) && <video muted playsInline preload="none" data-src={filmUrl(`x-${x.key}`)} data-film={`x-${x.key}`} aria-hidden="true" tabIndex={-1} />}
                   </div>
                 </li>
+                </Fragment>
               );
             })}
           </ol>

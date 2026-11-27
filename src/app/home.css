@@ -1,9 +1,11 @@
-/* krovvi.com's home, 19 November 2026: today's app, shown big. The shell (colours, top bar, phone, foot) is look.css.
-   One language of motion for the whole page:
-   - each part is a sheet that slides up over the one before, which steps back a little (the way the app's own sheets do);
+/* krovvi.com's home, made for the phone first (27 November 2026): today's app, shown big. The shell (colours, top bar,
+   phone, foot) is look.css. One language of motion for the whole page:
+   - each part is a sheet that slides up over the one before (the way the app's own sheets do);
    - titles rise line by line from under their own edge;
-   - one phone at a time, nearly as big as a phone in the hand, its screen always the real app;
-   - only transform and opacity move, and nothing that follows the scroll waits for a transition. */
+   - one phone at a time, its screen always the real app;
+   - only transform and opacity move;
+   - on a phone nothing follows the scroll through script: what moves there is a film, a transition, or your finger
+     (a phone's browser scrolls on its own thread, and anything script moves with it trails behind and shakes). */
 
 .kl { --chat: #EAE9F4; --sheet: 44px; }
 /* the chat's ground in each colour, read off that colour's own screens (scripts/app-shots/ground.mjs) */
@@ -30,6 +32,10 @@
 .atitle { position: relative; z-index: 0; width: 100%; text-align: center; white-space: nowrap;
   font-family: var(--display); font-weight: 800; font-size: var(--fs, 11vw); line-height: .86; letter-spacing: -.031em; color: var(--ink); }
 .atitle .ln { display: inline-block; white-space: nowrap; }
+/* what it is in one line, right under the name: a phone's (a computer has the line in its corner) */
+.aline { display: none; }
+/* the name and its line are one piece only on a phone; elsewhere the name stands in the first screen by itself */
+.hero-top { display: contents; }
 .atitle .ch { display: inline-block; padding-bottom: .06em; }
 /* the coloured word: each letter's box reaches past its ink, so no stroke (the f's bar, the d's top) is cut off */
 .atitle .ln:last-child .ch { padding: 0 .12em .06em; margin: 0 -.12em; background: linear-gradient(180deg, color-mix(in oklab, var(--k1) 80%, var(--k2)), var(--k2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -56,48 +62,53 @@
 .hs i { position: absolute; inset: -3px; border-radius: inherit; box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--k1) 70%, transparent); opacity: 0; transform: scale(.96); pointer-events: none; }
 .hs.nudge i { animation: hsnudge 1.5s var(--calm) both; }
 @keyframes hsnudge { 0% { opacity: 0; transform: scale(.96); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08); } }
-#heroScr[data-show="v"] .hs, #heroScr[data-show="e"] .hs { visibility: hidden; }
+#heroScr:not([data-show="a"]) .hs { visibility: hidden; }
 #heroScr[data-show="e"] { cursor: pointer; }
 
 
-/* ---------- 2. a friend first: a night sheet, one phone, five of the app's own moments ---------- */
-.fr { z-index: 1; color: var(--ink); background: var(--bg1); }
-.fr-track { position: relative; height: 480svh; }
-.fr-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; border-radius: var(--sheet) var(--sheet) 0 0; }
-.fr-words { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.fw { position: absolute; left: max(7vw, calc(50% - 600px)); top: 50%; width: min(42vw, 620px); translate: 0 -50%; visibility: hidden; transition: visibility 0s .5s; }
-.fw.mid { left: 50%; width: min(92vw, 1200px); translate: -50% -50%; text-align: center; }
-.fw.on { visibility: visible; transition: none; }
-.fh { font-family: var(--display); font-weight: 800; font-size: clamp(54px, 6.4vw, 112px); line-height: .92; letter-spacing: -.029em; color: #F5F5F7; }
-.fw.mid .fh { font-size: clamp(58px, 9.4vw, 160px); }
-.fw.mid .fh .m { display: inline-block; }
-.fh .m > span { transform: translateY(128%); transition: transform .34s cubic-bezier(.5,0,.75,0); }
-.fw.on .fh .m > span { transform: none; transition: transform .85s var(--calm); }
-.fw.on .fh .m + .m > span { transition-delay: 70ms; }
-.fh .m:last-child > span, .lt-h .m:last-child > span, .pl-h .m:last-child > span { background: linear-gradient(180deg, color-mix(in oklab, var(--k1) 62%, #ffffff), var(--k1)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .04em; }
-:root[data-theme="mono"] :is(.fh, .lt-h, .pl-h) .m:last-child > span { background: linear-gradient(180deg, #ffffff, #B9B9C2); -webkit-background-clip: text; background-clip: text; }
-.fl { margin-top: 24px; max-width: 470px; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.45; letter-spacing: -.012em; color: #A4A4AF; opacity: 0; transform: translateY(12px); transition: opacity .22s ease, transform .3s ease; }
-.fw.mid .fl { margin-left: auto; margin-right: auto; max-width: 620px; }
-.fw.on .fl { opacity: 1; transform: none; transition: opacity .5s ease .22s, transform .8s var(--calm) .22s; }
-.fl .short { display: none; }
-/* the phone: down out of sight under the opening words, then up beside each step's words */
-.fr-ph { --ph: clamp(520px, 84svh, 900px); position: absolute; z-index: 1; top: calc(50% - var(--ph) / 2 + 16px); right: max(8vw, calc(50% - 590px)); transform: translateY(112svh); transition: transform .7s cubic-bezier(.5,0,.75,0); will-change: transform; }
-.fr-pin.up .fr-ph { transform: none; transition: transform 1.15s var(--calm); }
-/* its screens change the way a chat is pushed: the one before slides away as the next slides in, the way you go */
-.fr-ph .sc { opacity: 0; transform: translateX(9%); transition: opacity .25s ease, transform .5s var(--calm), visibility 0s .5s; will-change: transform; }
-.fr-ph .sc.was { transform: translateX(-9%); }
-.fr-ph[data-dir="back"] .sc { transform: translateX(-9%); }
-.fr-ph[data-dir="back"] .sc.was { transform: translateX(9%); }
-.fr-ph .sc.on { opacity: 1; transform: none; transition: opacity .3s ease .08s, transform .62s var(--calm) .04s; }
-/* the steps: a solid night a shade lighter than the ground, so on a phone, where it sits over the bottom of the phone,
-   nothing shows through it */
-.fr-steps { position: absolute; z-index: 3; left: max(7vw, calc(50% - 600px)); bottom: 6vh; display: flex; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--bg1), #ffffff 7%); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.08);
-  opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .7s var(--calm); }
-.fr-steps.on { opacity: 1; transform: none; }
-.fr-steps button { position: relative; z-index: 1; height: 36px; padding: 0 16px; border-radius: 18px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: rgba(255,255,255,.58); white-space: nowrap; transition: color .35s ease; }
-.fr-steps button:hover:not(.on) { color: rgba(255,255,255,.8); }
-.fr-steps button.on { color: var(--kInk); }
-.fs-hl { position: absolute; z-index: 0; left: 0; top: 5px; height: 36px; border-radius: 18px; background: linear-gradient(180deg, var(--k1), var(--k2)); box-shadow: 0 8px 20px -8px rgba(var(--glowB), .9); transition: translate .55s var(--calm), width .55s var(--calm); }
+/* ---------- 2. a friend first: a night sheet, and one phone that plays the app's own moments one after another, the
+   way stories play on a phone: a mark for each fills as its film runs; a tap goes on, a hold waits ---------- */
+.fr { z-index: 1; overflow: clip; color: var(--ink); background: var(--bg1); }
+.fr-head { padding: 17vh max(7vw, 24px) 0; text-align: center; }
+.fr-h { font-family: var(--display); font-weight: 800; font-size: clamp(58px, 9.4vw, 160px); line-height: .92; letter-spacing: -.029em; color: #F5F5F7; }
+.fr-h .m { display: inline-block; }
+.fr-p { margin: 24px auto 0; max-width: 620px; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.45; letter-spacing: -.012em; color: #A4A4AF; }
+/* the stage: the moment's words and its tabs on one side, the phone on the other */
+.st { --ph: clamp(520px, 84svh, 900px); position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(32px, 6vw, 110px); padding: 9vh max(8vw, calc(50% - 590px)) 9vh max(7vw, calc(50% - 600px)); }
+.st-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(26px, 5vh, 54px); }
+.st-words { order: 1; position: relative; width: 100%; height: calc(clamp(54px, 6.4vw, 112px) * 1.84 + 24px + clamp(18px, 1.45vw, 22px) * 2.9); }
+.sw { position: absolute; left: 0; top: 0; right: 0; visibility: hidden; transition: visibility 0s .5s; }
+.sw.on { visibility: visible; transition: none; }
+.st-h { font-family: var(--display); font-weight: 800; font-size: clamp(54px, 6.4vw, 112px); line-height: .92; letter-spacing: -.029em; color: #F5F5F7; }
+.st-h .m > span { transform: translateY(128%); transition: transform .34s cubic-bezier(.5,0,.75,0); }
+.sw.on .st-h .m > span { transform: none; transition: transform .85s var(--calm); }
+.sw.on .st-h .m + .m > span { transition-delay: 70ms; }
+.fr-h .m:last-child > span, .st-h .m:last-child > span, .lt-h .m:last-child > span, .pl-h .m:last-child > span { background: linear-gradient(180deg, color-mix(in oklab, var(--k1) 62%, #ffffff), var(--k1)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .04em; }
+:root[data-theme="mono"] :is(.fr-h, .st-h, .lt-h, .pl-h) .m:last-child > span { background: linear-gradient(180deg, #ffffff, #B9B9C2); -webkit-background-clip: text; background-clip: text; }
+.st-l { margin-top: 24px; max-width: 470px; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.45; letter-spacing: -.012em; color: #A4A4AF; opacity: 0; transform: translateY(12px); transition: opacity .22s ease, transform .3s ease; }
+.sw.on .st-l { opacity: 1; transform: none; transition: opacity .5s ease .22s, transform .8s var(--calm) .22s; }
+/* the tabs: a solid night a shade lighter than the ground; the one in front in your colour, and how far its film has
+   run is a lighter wash crossing it */
+.st-bars { order: 2; position: relative; display: flex; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--bg1), #ffffff 7%); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.08); }
+.st-bars button { position: relative; z-index: 1; height: 36px; padding: 0 16px; border-radius: 18px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: rgba(255,255,255,.58); white-space: nowrap; transition: color .35s ease; }
+.st-bars button:hover:not(.on) { color: rgba(255,255,255,.8); }
+.st-bars button.on { color: var(--kInk); }
+.st-bars button > i { display: none; }
+.st-hl { position: absolute; z-index: 0; left: 0; top: 5px; width: 0; height: 36px; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, var(--k1), var(--k2)); box-shadow: 0 8px 20px -8px rgba(var(--glowB), .9); transition: translate .55s var(--calm), width .55s var(--calm); }
+.st-hl::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.22); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+/* the phone: its screens change the way a chat is pushed, the one before sliding away as the next slides in */
+.st-ph { position: relative; width: calc(var(--ph) / 900 * 428); height: var(--ph); }
+.st-ph .sc { opacity: 0; transform: translateX(9%); transition: opacity .25s ease, transform .5s var(--calm), visibility 0s .5s; will-change: transform; }
+.st-ph .sc.was { transform: translateX(-9%); }
+.st-ph[data-dir="back"] .sc { transform: translateX(-9%); }
+.st-ph[data-dir="back"] .sc.was { transform: translateX(9%); }
+.st-ph .sc.on { opacity: 1; transform: none; transition: opacity .3s ease .08s, transform .62s var(--calm) .04s; }
+/* a tap on the phone goes on (its left third goes back), as stories do */
+.st-go { position: absolute; z-index: 7; top: 0; bottom: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.st-go.prev { left: 0; width: 32%; }
+.st-go.next { right: 0; width: 68%; }
+.js .st-ph { opacity: 0; transform: translateY(60px); transition: opacity .8s ease, transform 1.15s var(--calm); }
+.js .st.in .st-ph { opacity: 1; transform: none; }
 
 /* ---------- 3. it plays: the games themselves, in a row that moves as you scroll ---------- */
 .pl { position: relative; z-index: 1; margin-top: -1px; padding: 12vh 0 calc(15vh + var(--sheet)); overflow: hidden; color: #F5F5F7; background: var(--bg1); }
@@ -161,7 +172,7 @@
 /* its film lies exactly over its picture, and shows only while it plays or stands at its end */
 .say-x video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .12s linear; }
 .say-feed li.playing .say-x video { opacity: 1; }
-.say-tag { display: none; }
+.say-tag, .say-ask { display: none; }
 /* what the exchange in front is: its name, big, and one line */
 .say-now { position: relative; width: min(100%, 420px); height: 240px; text-align: right; }
 .sn { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 12px; opacity: 0; transform: translateY(22px); transition: opacity .25s ease, transform .35s ease; pointer-events: none; }
@@ -262,31 +273,41 @@
 /* ---------- a tablet and a phone: plain columns; the pinned parts keep their one phone ---------- */
 @media (max-width: 860px) {
   .kl { --sheet: 30px; }
-  .hero-in { min-height: 0; padding: 84px 16px calc(var(--sheet) + 30px); text-align: center; }
+  /* the first screen on a phone: the name, one line, and the app already talking. The phone is nearly as wide as the
+     one in your hand; the night sheet comes up over its lower part, where a new chat is still empty */
+  .hero { overflow: clip; }
+  .hero-in { min-height: 0; padding: 84px 16px 0; text-align: center; }
   .atitle { white-space: normal; }
   .atitle .ln { display: block; }
-  .hero-ph { --ph: calc(min(86vw, 400px) / 428 * 900); order: 2; margin-top: 14px; }
-  .asub { position: static; translate: none; order: 3; max-width: 420px; margin-top: 26px; text-align: center; font-size: 16.5px; }
-  /* on a phone the top bar's button is the one way to get it */
-  .acta { display: none; }
+  .hero-top { display: block; position: relative; z-index: 0; width: 100%; }
+  .aline { display: block; max-width: 330px; margin: 14px auto 0; font-size: 17.5px; line-height: 1.34; letter-spacing: -.012em; color: var(--soft); text-wrap: balance; }
+  .js .aline { opacity: 0; transform: translateY(12px); transition: opacity .6s ease .25s, transform .9s var(--calm) .25s; }
+  .js .atitle.on ~ .aline { opacity: 1; transform: none; }
+  .hero-ph { --ph: calc(min(86vw, 400px) / 428 * 900); order: 2; margin-top: 22px; margin-bottom: calc(var(--ph) * -.27 + var(--sheet)); }
+  /* on a phone the top bar's button is the one way to get it, and the one line stands for the corner's */
+  .asub, .acta { display: none; }
 
-  .fr-track { height: 600svh; }
-  .fw, .fw.mid { left: 50%; top: calc(76px + 1.5vh); width: min(92vw, 560px); translate: -50% 0; text-align: center; }
-  .fw[data-c="0"] { top: 50%; translate: -50% -50%; }
-  /* the words sit over the top of the phone, on a fade of the night */
-  .fr-words { z-index: 2; }
-  .fr-words::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--scrim, 300px); opacity: 0; transition: opacity .4s ease;
-    background: linear-gradient(180deg, var(--bg1) 0%, var(--bg1) 64%, color-mix(in srgb, var(--bg1) 0%, transparent) 100%); }
-  .fr-pin:not([data-c="0"]) .fr-words::before { opacity: 1; }
-  .fh, .fw.mid .fh { font-size: clamp(38px, 10.4vw, 60px); }
-  .fh .m { display: inline-block; }
-  .fl { margin: 10px auto 0; font-size: 16px; max-width: 380px; }
-  .fl .long { display: none; } .fl .short { display: inline; }
-  .fw[data-c="0"] .fl { font-size: 17px; }
-  .fr-ph { --ph: calc(min(84vw, 400px) / 428 * 900); top: var(--phTop, 250px); right: auto; left: calc(50% - var(--ph) / 900 * 214); }
-  .fr-steps { left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px) + 56px); padding: 4px; max-width: calc(100vw - 20px); }
-  .fr-steps button { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 16px; }
-  .fs-hl { top: 4px; height: 32px; border-radius: 16px; }
+  /* a friend first: the words over the phone, the marks along the top; the phone is nearly as wide as the one in
+     your hand and goes down into the night at the foot of the stage, so its chat reads at close to its own size */
+  .fr-head { padding: 11vh 20px 0; }
+  .fr-h { font-size: clamp(52px, 15vw, 84px); }
+  .fr-p { margin-top: 14px; max-width: 340px; font-size: 16.5px; }
+  .st { --ph: calc(min(86vw, 400px) / 428 * 900); display: flex; flex-direction: column; align-items: center; min-height: 560px; height: min(100svh, 880px); margin-top: 5vh; padding: 68px 0 0; overflow: hidden; }
+  .st-side { width: 100%; align-items: center; gap: 0; }
+  .st-bars { order: 1; align-self: stretch; margin: 0 18px; padding: 0; gap: 5px; border-radius: 0; background: none; box-shadow: none; }
+  .st-bars button { flex: 1; height: 32px; padding: 0; border-radius: 0; }
+  .st-bars button > i { display: block; position: absolute; left: 0; right: 0; top: 14px; height: 3.5px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.2); }
+  .st-bars button > i b { position: absolute; inset: 0; border-radius: 2px; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+  .st-bars button.done > i b { transform: scaleX(1); }
+  .st-bars button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .st-hl { display: none; }
+  /* every moment's words take the same room (two lines of name, two of its line), so the phone never moves */
+  .st-words { order: 2; height: calc(clamp(36px, 10.4vw, 58px) * .94 * 2 + 10px + 15.5px * 1.4 * 2); margin-top: 6px; text-align: center; }
+  .sw { left: 16px; right: 16px; }
+  .st-h { font-size: clamp(36px, 10.4vw, 58px); line-height: .94; white-space: nowrap; }
+  .st-l { margin: 10px auto 0; max-width: 330px; font-size: 15.5px; line-height: 1.4; text-wrap: balance; }
+  .st-ph { flex: none; margin-top: 16px; }
+  .st::after { content: ""; position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--bg1) 0%, transparent), var(--bg1) 88%); }
 
   .pl { padding: 9vh 0 calc(9vh + var(--sheet)); }
   .pl-head { flex-direction: column; align-items: flex-start; gap: 14px; }
@@ -309,9 +330,16 @@
   /* each exchange says what it is, in the chat's own quiet way */
   .say-tag { display: flex; align-items: baseline; gap: 8px; padding: 0 calc(var(--u) * 20) calc(var(--u) * 6); font-size: 13.5px; color: var(--soft); }
   .say-tag b { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+  /* a phone shows the marked ones: the chat is the page there, at the app's own size, and six is a full scroll */
+  .say-feed li:not([data-m]):not(.say-ask) { display: none; }
+  .say-ask { display: block; padding: calc(var(--u) * 34) calc(var(--u) * 22) calc(var(--u) * 4); text-align: center; }
+  .say-ask b { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(44px, 13vw, 76px); line-height: .92; letter-spacing: -.03em; color: var(--ink); }
+  .say-ask span { display: block; max-width: 330px; margin: 14px auto 0; font-size: 16.5px; line-height: 1.42; letter-spacing: -.012em; color: var(--soft); text-wrap: balance; }
 
-  .ap-track { height: 572svh; }
-  .ap-in { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; justify-items: center; align-items: start; row-gap: 0; padding: 74px 16px calc(14px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+  /* one screen, no pinned track: the deck deals itself while it is seen, and follows your finger */
+  .ap-track { height: auto; }
+  .ap-pin { position: relative; height: min(100svh, 880px); min-height: 600px; }
+  .ap-in { height: 100%; grid-template-columns: 1fr; grid-template-rows: auto 1fr; justify-items: center; align-items: start; row-gap: 0; padding: 76px 16px 0; text-align: center; }
   .ap-copy { grid-column: 1; grid-row: 1; align-items: center; width: 100%; }
   .ap-h { font-size: clamp(22px, 6.2vw, 30px); }
   .ap-p { font-size: 15px; margin-top: 4px; }
@@ -322,15 +350,42 @@
   .ap-dots { margin: 0; gap: 6px; justify-content: center; }
   .ap-dots li { width: 20px; height: 5px; padding: 0; border-radius: 3px; font-size: 0; background: rgba(255,255,255,.32); }
   .ap-dots li.on { width: 34px; background: #fff; }
-  .ap-deck { --ch: min(calc(100svh - 74px - clamp(56px, 17vw, 92px) - 150px), 620px); --peek: 22px; grid-column: 1; grid-row: 2; align-self: center; margin-left: calc(var(--peek) * 1.5); }
-  .lt-room { padding: 84px 16px calc(64px + env(safe-area-inset-bottom, 0px)); }
-  .lt-in { grid-template-columns: 1fr; gap: 34px; justify-items: center; text-align: center; }
+  /* the card in front is nearly as wide as the page in your hand, so its words read; it goes down past the foot of
+     the part, as a card too long for the table */
+  .ap-deck { --ch: calc(min(72vw, 330px) * 2); --peek: 20px; grid-column: 1; grid-row: 2; align-self: start; margin: 18px 0 0 calc(var(--peek) * 1.5); touch-action: pan-y; }
+  .lt-room { min-height: 0; padding: 96px 16px calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .lt-in { grid-template-columns: 1fr; gap: 40px; justify-items: center; text-align: center; }
   .lt-copy { display: flex; flex-direction: column; align-items: center; }
   .lt-h { font-size: clamp(42px, 12vw, 64px); }
   .lt-p { margin-top: 14px; font-size: 16px; max-width: 320px; }
   .lt-cta { justify-content: center; margin-top: 22px; }
   .lt-stage { --ph: calc(min(64vw, 300px) / 428 * 900); }
 }
+/* ---------- a phone: what follows your scroll is the browser's own. These run on the thread that scrolls the page,
+   so they cannot trail behind it the way script does. A browser without them shows everything in its place ---------- */
+@supports (animation-timeline: view()) {
+  @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+    /* each thing you said comes up into the chat as it enters the screen, its card a breath after its words */
+    .say-feed .say-tag, .say-feed .say-x, .say-ask > * { animation: comeup linear both; animation-timeline: view(); animation-range: entry 0% entry 62%; }
+    .say-feed .say-tag { animation-range: entry 0% entry 100%; }
+    /* the name holds still and falls back as the phone comes up over it: the app in front of the name */
+    .hero-top { position: sticky; top: 84px; animation: recede linear both; animation-timeline: scroll(root block); animation-range: 0px 330px; }
+    /* the games: the one in the middle of the row stands whole, its neighbours a little back */
+    .pl-card { animation: midrow linear both; animation-timeline: view(inline); }
+  }
+}
+@keyframes recede { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -12px, 0) scale(.88); } }
+@keyframes comeup { from { opacity: 0; transform: translate3d(0, 44px, 0) scale(.965); } to { opacity: 1; transform: none; } }
+@keyframes midrow { 0% { opacity: .5; transform: scale(.9); } 42%, 58% { opacity: 1; transform: none; } 100% { opacity: .5; transform: scale(.9); } }
+/* as the night comes up over the first screen, the first screen steps back a little under it */
+@supports (animation-timeline: view()) and (timeline-scope: --x) {
+  @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+    .kl main { timeline-scope: --night; }
+    .fr { view-timeline: --night block; }
+    .hero-in { animation: stepback linear both; animation-timeline: --night; animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes stepback { from { transform: none; opacity: 1; } to { transform: translate3d(0, 30px, 0) scale(.96); opacity: .8; } }
 /* On touch screens the phones stand flat: iPhone Safari can fail to draw a phone with a screen inside it when the phone
    is turned in 3D, so the tilt is for a mouse or trackpad only. */
 @media (hover: none), (pointer: coarse) {
@@ -339,22 +394,20 @@
 }
 /* scripts off, or not started after four seconds (shell.tsx takes .js off): the first of the friend's moments stands
    with its phone, and nothing waits to be brought in */
-html:not(.js) .fr-track, html:not(.js) .ap-track { height: 100svh; }
+html:not(.js) .ap-track { height: 100svh; }
 html:not(.js) .an:first-child .m > span { transform: none; }
 html:not(.js) .an:first-child p { opacity: 1; transform: none; }
-html:not(.js) .fw.mid { visibility: hidden; }
-html:not(.js) .fw[data-c="1"] { visibility: visible; }
-html:not(.js) .fw[data-c="1"] .fh .m > span { transform: none; }
-html:not(.js) .fw[data-c="1"] .fl { opacity: 1; transform: none; }
-html:not(.js) .fr-ph { transform: none; }
-html:not(.js) .fr-ph .sc:first-child { visibility: visible; opacity: 1; transform: none; }
+html:not(.js) .sw:first-child .st-h .m > span { transform: none; }
+html:not(.js) .sw:first-child .st-l { opacity: 1; transform: none; }
+html:not(.js) .st-ph .sc:first-child { visibility: visible; opacity: 1; transform: none; }
 html:not(.js) .pl-rail { overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) {
   .js .atitle .ch, .js .asub, .js .acta, .js .hero-ph, .js .lt-p, .js .lt-cta, .js .lt-stage, .js .ap .ap-h, .js .ap .ap-p, .js .ap-names, .js .ap-dots, .js .ap-deck, .js .fade { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .m > span, .fl { transition: none !important; transform: none !important; }
-  .fl { opacity: 1 !important; }
+  .m > span { transition: none !important; transform: none !important; }
   .lt-turn { animation: none !important; }
-  .fr-ph, .fr-ph .sc, .sn, .an p, .hs.nudge i { transition: none !important; animation: none !important; }
+  .st-ph, .st-ph .sc, .sn, .an p, .hs.nudge i { transition: none !important; animation: none !important; }
+  .js .st-ph { opacity: 1 !important; transform: none !important; }
+  .st-l { opacity: 1 !important; }
   /* the row of games is moved by hand when the page may not move it */
   .pl-rail { overflow-x: auto; }
 }

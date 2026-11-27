@@ -129,6 +129,10 @@
 .sc.on, .sc.behind { visibility: visible; }
 .sc > img, .sc > video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; opacity: 0; transition: opacity .22s ease; }
 .sc[data-show="a"] > .sc-a, .sc[data-show="v"] > .sc-v, .sc[data-show="e"] > .sc-e { opacity: 1; }
+/* a screen whose story begins before its first picture (the first phone: the chat before Krovvi's check-in arrives):
+   that earlier moment (b), then the film over it (bv), then the first picture */
+.sc[data-show="b"] > .sc-b, .sc[data-show="bv"] > .sc-b, .sc[data-show="bv"] > .sc-v { opacity: 1; }
+.sc[data-show="b"] > .sc-b, .sc[data-show="bv"] > .sc-b { transition: none; }
 /* the film shows over its first moment as soon as it plays, so swapping never shows a gap */
 .sc[data-show="v"] > .sc-a { opacity: 1; transition: none; }
 .sc > .sc-v { transition: opacity .12s linear; }

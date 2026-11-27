@@ -538,6 +538,61 @@ export function startLook(root: HTMLElement): () => void {
   }
   const remembered = you();
   if (remembered) showAnswered(remembered);
+  /* Krovvi texts first while you watch: the chat stands as it was last night, then its check-in arrives (the film
+     hero-in), and the answers are yours. Not for someone who has answered already, who asked for less motion, or in a
+     colour the film was not taken in: they get the chat with the check-in in it at once. */
+  let heroPre: HTMLImageElement | null = null;
+  if (heroScr && heroV && !remembered && !reduce && hasFilmNamed("hero-in") && hasStillNamed("hero-in") && dirFor("hero-in", true) === S.theme) {
+    heroPre = new Image();
+    heroPre.className = "sc-b";
+    heroPre.alt = "";
+    heroPre.decoding = "async";
+    heroPre.sizes = "(max-width: 860px) 86vw, 420px";
+    setShot(heroPre, "hero-in");
+    heroV.dataset.film = "hero-in";
+    heroV.dataset.src = filmOf("hero-in");
+    heroV.preload = "auto";
+    heroV.src = heroV.dataset.src;
+  }
+  /** The chat as it was before the check-in, in the phone before it stands up: only if its picture has come by then. */
+  const before = async () => {
+    if (!heroPre || !heroScr) return;
+    await Promise.race([heroPre.decode().catch(() => {}), sleep(900)]);
+    if (!alive || answered || !heroPre.complete || !heroPre.naturalWidth) {
+      heroPre = null;
+      return;
+    }
+    heroScr.appendChild(heroPre);
+    heroScr.dataset.show = "b";
+  };
+  const arrive = () => {
+    if (!heroScr || !heroV || heroScr.dataset.show !== "b") return false;
+    const n = ++heroRun;
+    const live = () => alive && heroRun === n;
+    let over = false;
+    const done = () => {
+      if (over || !live()) return;
+      over = true;
+      heroScr.dataset.show = "a";
+      later(nudge, 1100);
+      later(nudge, 8000);
+    };
+    heroV.onplaying = () => {
+      if (live() && !over) heroScr.dataset.show = "bv";
+    };
+    heroV.onended = done;
+    heroV.onerror = done;
+    const pl = heroV.play();
+    if (pl) pl.catch(done);
+    /* a film that has not begun in four seconds is not waited for */
+    later(() => {
+      if (live() && heroScr.dataset.show === "b") {
+        heroV.pause();
+        done();
+      }
+    }, 4000);
+    return true;
+  };
   /* the phone buzzes on the page when Krovvi texts you: two short shakes, the way a phone does on a table */
   const buzz = () => {
     if (reduce || !heroPh) return;
@@ -553,7 +608,7 @@ export function startLook(root: HTMLElement): () => void {
       heroNear = e.isIntersecting;
       if (!heroV) return;
       if (!heroNear && !heroV.paused) heroV.pause();
-      else if (heroNear && heroScr?.dataset.show === "v" && heroV.paused && !heroV.ended) heroV.play().catch(() => {});
+      else if (heroNear && (heroScr?.dataset.show === "v" || heroScr?.dataset.show === "bv") && heroV.paused && !heroV.ended) heroV.play().catch(() => {});
     }), { rootMargin: "20% 0px" }).observe(heroPh);
   }
 
@@ -572,6 +627,7 @@ export function startLook(root: HTMLElement): () => void {
       /* in a colour of your own the phone waits for its picture in that colour (a moment at most), so purple never shows first */
       const first = S.theme !== "purple" && heroScr ? $<HTMLImageElement>("img.sc-a", heroScr) : null;
       if (first) await Promise.race([first.decode().catch(() => {}), sleep(1200)]);
+      await before();
       if (!alive) return;
       heroPh.style.opacity = "1";
       /* it stands up in 3D on a computer; on a touch screen it rises flat */
@@ -586,9 +642,12 @@ export function startLook(root: HTMLElement): () => void {
       cap?.classList.add("in");
       kick();
       await sleep(reduce ? 0 : 520);
-      if (!remembered && heroNear) buzz();
-      later(nudge, 2400);
-      later(nudge, 9000);
+      /* its check-in arrives as you watch; where there is no film of that, the phone buzzes as if it just had */
+      if (!arrive()) {
+        if (!remembered && heroNear) buzz();
+        later(nudge, 2400);
+        later(nudge, 9000);
+      }
       await sleep(900);
       afterEntrance();
     })();
@@ -629,112 +688,186 @@ export function startLook(root: HTMLElement): () => void {
     },
   });
 
-  /* ---------- 2. a friend first: the night sheet, one phone, five of the app's own moments ---------- */
+  /* ---------- 2. a friend first: one phone plays the app's own moments one after another, the way stories play on a
+     phone. A mark for each fills as its film runs; a tap goes on, a tap on the left goes back, a hold waits. Nothing
+     here follows the scroll: it starts when it is seen and stops when it is not ---------- */
   const fr = $("#friend");
-  const track = $("#frTrack");
-  const pin = $("#frPin");
-  const frPh = $("#frPh");
-  const frWords = $("#frWords");
-  const frSteps = $("#frSteps");
-  const fsHl = frSteps ? $(".fs-hl", frSteps) : null;
-  const FW = frWords ? $$(".fw", frWords) : [];
-  const SCR = frPh ? $$(".sc", frPh) : [];
-  const TABS = frSteps ? $$<HTMLButtonElement>("button", frSteps) : [];
-  const N2 = FW.length; // the opening words, then one for each screen
+  const st = $("#st");
+  const stPh = $("#stPh");
+  const stBars = $("#stBars");
+  const stHl = stBars ? $(".st-hl", stBars) : null;
+  const SW = $$("#stWords .sw");
+  const SCR = stPh ? $$(".sc", stPh) : [];
+  const TABS = stBars ? $$<HTMLButtonElement>("button", stBars) : [];
+  const FILL = TABS.map((t) => $("i b", t));
   stepsBack(fr, heroIn);
-  /* each screen's pictures are fetched ahead of time, one in each quiet moment once the first screen has made its
-     entrance: nothing loads while you scroll */
-  let warmed = 0;
-  const warmFriend = () => {
-    if (warmed >= SCR.length) return;
-    quiet(() => {
-      warm(SCR[warmed]);
-      warmed++;
-      warmFriend();
+  /* the first moment is fetched in a quiet moment once the first screen has made its entrance; each next one while
+     the one before it plays. Nothing loads while you scroll */
+  afterEntrance = () => quiet(() => warm(SCR[0]));
+  /* How long a moment stands once its film has ended, and how long one stands in all when no film plays (a phone in
+     Low Power Mode plays none: the moment's last picture stands, and the marks still move on). */
+  const ST_REST = 1900;
+  const ST_STILL = 5600;
+  const ST = { at: -1, seen: false, held: false, played: false, t: 0, rest: 0, wait: 0, key: "" };
+  const hlTo = (i: number) => {
+    const b = TABS[i];
+    if (!stHl || !b) return;
+    stHl.style.translate = `${b.offsetLeft}px 0`;
+    stHl.style.width = `${b.offsetWidth}px`;
+  };
+  const stFill = (p: number) => {
+    const key = `${ST.at}:${p.toFixed(3)}`;
+    if (key === ST.key) return;
+    ST.key = key;
+    const b = FILL[ST.at];
+    if (b) b.style.transform = `scaleX(${p.toFixed(4)})`;
+    if (stHl) stHl.style.setProperty("--p", p.toFixed(4));
+  };
+  const stTo = (to: number, dir?: "fwd" | "back") => {
+    const n = SCR.length;
+    if (!n) return;
+    const i = ((to % n) + n) % n;
+    const from = ST.at;
+    ST.at = i;
+    ST.played = false;
+    ST.t = 0;
+    ST.rest = 0;
+    ST.wait = 0;
+    if (stPh) stPh.dataset.dir = dir ?? (i >= from ? "fwd" : "back");
+    SW.forEach((w, k) => w.classList.toggle("on", k === i));
+    TABS.forEach((t, k) => {
+      t.classList.toggle("on", k === i);
+      t.classList.toggle("done", k < i);
+      t.setAttribute("aria-selected", k === i ? "true" : "false");
     });
-  };
-  afterEntrance = warmFriend;
-  let cur2 = -1;
-  let want2 = 0;
-  const tabTo = (c: number) => {
-    const b = TABS[c - 1];
-    TABS.forEach((t) => t.classList.toggle("on", t === b));
-    if (!fsHl || !b) return;
-    fsHl.style.translate = `${b.offsetLeft}px 0`;
-    fsHl.style.width = `${b.offsetWidth}px`;
-  };
-  const setChapter = (c: number) => {
-    if (c === cur2 || !pin) return;
-    const from = cur2;
-    cur2 = c;
-    pin.dataset.c = String(c);
-    pin.classList.toggle("up", c >= 1);
-    FW.forEach((w) => w.classList.toggle("on", Number(w.dataset.c) === c));
-    frSteps?.classList.toggle("on", c >= 1);
-    if (c >= 1) tabTo(c);
-    const k = c - 1;
-    if (frPh) frPh.dataset.dir = c >= from ? "fwd" : "back";
-    SCR.forEach((sc, i) => {
-      sc.classList.toggle("on", i === k);
-      /* the ones already seen wait on the left, the ones to come on the right */
-      sc.classList.toggle("was", i < k);
-      if (i === k) {
-        /* a moment for the screen to slide in (longer for the first, which comes up with the phone), then its film
-           from the start */
-        later(() => {
-          if (cur2 === c) playScene(sc);
-        }, reduce ? 0 : from <= 0 ? 950 : 380);
-      } else holdScene(sc);
+    FILL.forEach((b, k) => {
+      if (b && k !== i) b.style.transform = "";
     });
-    /* the screen at the opening is the first one, already in place as the phone comes up */
-    if (c === 0 && SCR[0]) SCR[0].dataset.show = "a";
-  };
-  /* on a phone the words sit over the top of the phone: the phone starts under the tallest words */
-  const measure2 = () => {
-    if (!pin || !frWords) return;
-    if (!isPhone()) {
-      pin.style.removeProperty("--phTop");
-      frWords.style.removeProperty("--scrim");
-      return;
-    }
-    let bottom = 0;
-    FW.forEach((w) => {
-      if (w.dataset.c === "0") return;
-      bottom = Math.max(bottom, w.offsetTop + w.offsetHeight);
+    hlTo(i);
+    stFill(0);
+    SCR.forEach((sc, k) => {
+      sc.classList.toggle("on", k === i);
+      sc.classList.toggle("was", k < i);
+      if (k !== i) holdScene(sc);
     });
-    pin.style.setProperty("--phTop", `${Math.round(bottom + 18)}px`);
-    frWords.style.setProperty("--scrim", `${Math.round(bottom + 54)}px`);
+    /* the same moment asked for again starts again; a new one gets a beat to slide in first */
+    if (from === i) SCR[i].dataset.show = "a";
+    later(() => {
+      if (ST.at === i && ST.seen && !ST.held) playScene(SCR[i]);
+    }, reduce ? 0 : from < 0 ? 520 : from === i ? 60 : 380);
+    quiet(() => warm(SCR[(i + 1) % n]));
+    kick();
   };
-  if (fr && track && pin) {
+  if (st && stPh && SCR.length) {
     parts.push({
-      read() {
-        const r = track.getBoundingClientRect();
-        const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
-        /* the opening words hold for a shorter stretch than each screen */
-        const first = 0.5 / (N2 - 0.5);
-        want2 = p < first ? 0 : Math.min(N2 - 1, 1 + Math.floor(((p - first) / (1 - first)) * (N2 - 1)));
-        /* before the sheet has come up, nothing has started */
-        if (r.top > innerHeight * 0.55) want2 = 0;
-      },
-      write() {
-        setChapter(want2);
-        return false;
+      write(dt) {
+        if (ST.at < 0 || !ST.seen || ST.held) return false;
+        const sc = SCR[ST.at];
+        const v = filmIn(sc);
+        const show = sc.dataset.show;
+        if (show === "v" && v && v.duration > 0) {
+          /* the film is running: the mark is the film's own place */
+          ST.played = true;
+          stFill(Math.min(0.999, v.currentTime / v.duration));
+        } else if (show === "e") {
+          if (ST.played) {
+            /* it has ended: its last moment stands for a beat, then the next */
+            ST.rest += dt;
+            stFill(1);
+            if (ST.rest >= ST_REST) stTo(ST.at + 1, "fwd");
+          } else {
+            /* no film played: the picture stands, and the mark counts its time */
+            ST.t += dt;
+            stFill(Math.min(1, ST.t / ST_STILL));
+            if (ST.t >= ST_STILL) stTo(ST.at + 1, "fwd");
+          }
+        } else {
+          /* waiting for its film: after six seconds of nothing its last moment is shown and time moves on */
+          ST.wait += dt;
+          if (ST.wait > 6000) {
+            holdScene(sc);
+            sc.dataset.show = "e";
+          }
+        }
+        return true;
       },
     });
-    const toChapter = (c: number) => {
-      const r = track.getBoundingClientRect();
-      const span = r.height - innerHeight;
-      const first = 0.5 / (N2 - 0.5);
-      const p = c === 0 ? 0 : first + ((c - 1 + 0.4) / (N2 - 1)) * (1 - first);
-      scrollTo({ top: scrollY + r.top + p * span, behavior: reduce ? "auto" : "smooth" });
-    };
-    TABS.forEach((b) =>
+    /* seen: it plays; out of sight: it waits where it was */
+    watch((es) => es.forEach((e) => {
+      if (e.intersectionRatio > 0.12) st.classList.add("in");
+      const seen = e.intersectionRatio >= 0.45;
+      if (seen === ST.seen) return;
+      ST.seen = seen;
+      if (!seen) {
+        if (ST.at >= 0) {
+          const v = filmIn(SCR[ST.at]);
+          if (v && !v.paused) v.pause();
+        }
+        return;
+      }
+      if (ST.at < 0) stTo(0, "fwd");
+      else {
+        const sc = SCR[ST.at];
+        if (sc.dataset.show === "v") resumeScene(sc);
+        else if (sc.dataset.show === "a") playScene(sc);
+        kick();
+      }
+    }), { threshold: [0, 0.12, 0.45, 0.6] }).observe(st);
+    TABS.forEach((b, i) =>
       on(b, "click", () => {
         press(b);
-        toChapter(Number(b.dataset.c));
+        stTo(i);
       })
     );
-    on(window, "resize", measure2);
+    /* the phone itself: a quick tap goes on (its left third goes back); a finger held on it holds the moment */
+    const zone = (el: HTMLElement | null, step: number) => {
+      if (!el) return;
+      let downAt = 0;
+      let x0 = 0;
+      let y0 = 0;
+      let holdT = 0;
+      const letGo = () => {
+        window.clearTimeout(holdT);
+        downAt = 0;
+        if (!ST.held) return;
+        ST.held = false;
+        const sc = SCR[ST.at];
+        if (sc?.dataset.show === "v") resumeScene(sc);
+        kick();
+      };
+      on(el, "pointerdown", (e) => {
+        const pe = e as PointerEvent;
+        downAt = performance.now();
+        x0 = pe.clientX;
+        y0 = pe.clientY;
+        window.clearTimeout(holdT);
+        holdT = later(() => {
+          if (!downAt || ST.at < 0) return;
+          ST.held = true;
+          const v = filmIn(SCR[ST.at]);
+          if (v && !v.paused) v.pause();
+        }, 240);
+      });
+      on(el, "pointerup", (e) => {
+        const pe = e as PointerEvent;
+        const quick = downAt > 0 && performance.now() - downAt < 320 && Math.hypot(pe.clientX - x0, pe.clientY - y0) < 12;
+        const was = ST.held;
+        letGo();
+        if (quick && !was) stTo(ST.at + step, step > 0 ? "fwd" : "back");
+      });
+      on(el, "pointercancel", letGo);
+      on(el, "pointerleave", letGo);
+      /* from the keys a button answers with a click that no pointer made */
+      on(el, "click", (e) => {
+        if ((e as MouseEvent).detail === 0) stTo(ST.at + step, step > 0 ? "fwd" : "back");
+      });
+      on(el, "contextmenu", (e) => e.preventDefault());
+    };
+    zone($("#stPrev"), -1);
+    zone($("#stNext"), 1);
+    on(window, "resize", () => hlTo(Math.max(0, ST.at)));
+    if (document.fonts) document.fonts.ready.then(() => alive && hlTo(Math.max(0, ST.at))).catch(() => {});
+    hlTo(0);
   }
 
   /* ---------- 3. it plays: the row of games moves sideways as you scroll down past it ---------- */
@@ -781,7 +914,7 @@ export function startLook(root: HTMLElement): () => void {
   const sayNow = $("#sayNow");
   const sayIndex = $("#sayIndex");
   const siHl = sayIndex ? $(".si-hl", sayIndex) : null;
-  const XS = sayFeed ? $$("li", sayFeed) : [];
+  const XS = sayFeed ? $$("li[data-x]", sayFeed) : [];
   const SN = sayNow ? $$(".sn", sayNow) : [];
   const SI = sayIndex ? $$("li", sayIndex) : [];
   stepsBack(say, $("#plIn"));
@@ -838,6 +971,8 @@ export function startLook(root: HTMLElement): () => void {
         let dist = Infinity;
         XS.forEach((li, i) => {
           const r = li.getBoundingClientRect();
+          /* one a phone does not show has no place on the page */
+          if (!r.height) return;
           const d = Math.abs(r.top + r.height / 2 - mid);
           if (d < dist) {
             dist = d;
@@ -949,11 +1084,28 @@ export function startLook(root: HTMLElement): () => void {
       }
     }
   };
+  /* On a phone nothing is dealt by the scroll (script that follows a phone's scroll trails behind it and shakes): the
+     deck deals itself while it is seen, a tap deals the next, and a finger drawn across it moves the cards themselves. */
+  const DK = { to: 0, from: 0, t: 1, dur: 780, seen: false, idle: 0, wait: 2600, down: false, drag: false, x0: 0, p0: 0, lx: 0, lt: 0, v: 0, dropped: 0 };
+  const DK_EVERY = 3300;
+  const dealTo = (i: number, yours?: boolean) => {
+    const to = ((i % M) + M) % M;
+    DK.from = AP.pos;
+    DK.to = to;
+    DK.t = 0;
+    /* back to the first from the last is a longer way: the whole deck comes back */
+    DK.dur = Math.abs(to - AP.pos) > 1.5 ? 1150 : 780;
+    DK.idle = 0;
+    /* after a move of yours it waits longer before it goes on by itself */
+    DK.wait = yours ? 7000 : DK_EVERY;
+    kick();
+  };
   if (ap && apTrack && apPin && apDeck && M) {
     stepsBack($("#get"), apPin);
     const ease = (t: number) => t * t * (3 - 2 * t);
     parts.push({
       read() {
+        if (isPhone()) return;
         const r = apTrack.getBoundingClientRect();
         const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
         /* each app holds for a part of its stretch, then the deck deals the next over the rest; the last one holds
@@ -962,32 +1114,122 @@ export function startLook(root: HTMLElement): () => void {
         const i = Math.min(M - 2, Math.floor(seg));
         AP.pos = M > 1 ? i + ease(clamp((seg - i - 0.38) / 0.62)) : 0;
       },
-      write() {
+      write(dt) {
+        let more = false;
+        if (isPhone()) {
+          if (!DK.drag && DK.t < 1) {
+            DK.t = Math.min(1, DK.t + dt / DK.dur);
+            /* it leaves fast and settles slowly, as a dealt card does */
+            AP.pos = DK.from + (DK.to - DK.from) * (1 - Math.pow(1 - DK.t, 3.2));
+            more = DK.t < 1;
+          } else if (DK.seen && !DK.down && !reduce) {
+            DK.idle += dt;
+            if (DK.idle >= DK.wait) dealTo(Math.round(AP.pos) + 1);
+            more = true;
+          }
+        }
         const key = AP.pos.toFixed(4);
         if (key !== AP.key) {
           AP.key = key;
           if (!AP.w) apMeasure();
           deal(reduce ? Math.round(AP.pos) : AP.pos);
         }
-        apTo(Math.round(AP.pos));
-        return false;
+        apTo(clamp(Math.round(AP.pos), 0, M - 1));
+        return more;
       },
     });
+    /* a finger on the deck: the cards move with it, one card's width for one card; past either end it gives a little */
+    const give = (x: number) => 0.32 * (1 - Math.exp(-x * 2.4));
+    on(apDeck, "pointerdown", (e) => {
+      const pe = e as PointerEvent;
+      if (!isPhone() || (pe.pointerType === "mouse" && pe.button !== 0)) return;
+      DK.down = true;
+      DK.drag = false;
+      DK.x0 = pe.clientX;
+      DK.p0 = AP.pos;
+      DK.lx = pe.clientX;
+      DK.lt = performance.now();
+      DK.v = 0;
+    });
+    on(apDeck, "pointermove", (e) => {
+      if (!DK.down) return;
+      const pe = e as PointerEvent;
+      const dx = pe.clientX - DK.x0;
+      if (!DK.drag) {
+        if (Math.abs(dx) < 8) return;
+        DK.drag = true;
+        DK.t = 1;
+        DK.p0 = AP.pos;
+        DK.x0 = pe.clientX;
+        try {
+          apDeck.setPointerCapture(pe.pointerId);
+        } catch {
+          /* a pointer that is already gone */
+        }
+        return;
+      }
+      const now = performance.now();
+      DK.v = (pe.clientX - DK.lx) / Math.max(1, now - DK.lt);
+      DK.lx = pe.clientX;
+      DK.lt = now;
+      let pos = DK.p0 - dx / Math.max(1, AP.w * 0.82);
+      if (pos < 0) pos = -give(-pos);
+      else if (pos > M - 1) pos = M - 1 + give(pos - (M - 1));
+      AP.pos = pos;
+      kick();
+    });
+    const drop = () => {
+      if (!DK.down) return;
+      DK.down = false;
+      if (!DK.drag) return;
+      DK.drag = false;
+      DK.dropped = performance.now();
+      /* a flick goes one on the way it was going; a slow draw goes to whichever card is nearer */
+      const flick = Math.abs(DK.v) > 0.3 ? (DK.v < 0 ? 1 : -1) : 0;
+      const to = flick > 0 ? Math.ceil(AP.pos - 0.04) : flick < 0 ? Math.floor(AP.pos + 0.04) : Math.round(AP.pos);
+      const i = clamp(to, 0, M - 1);
+      DK.from = AP.pos;
+      DK.to = i;
+      DK.t = 0;
+      DK.dur = 620;
+      DK.idle = 0;
+      DK.wait = 7000;
+      kick();
+    };
+    on(apDeck, "pointerup", drop);
+    on(apDeck, "pointercancel", drop);
+    watch((es) => es.forEach((e) => {
+      DK.seen = e.intersectionRatio >= 0.5;
+      if (DK.seen) kick();
+    }), { threshold: [0, 0.5] }).observe(apPin);
     const toApp = (i: number) => {
       const r = apTrack.getBoundingClientRect();
       const p = M > 1 ? (i + 0.1) / (M - 1 + AP_REST) : 0;
       scrollTo({ top: scrollY + r.top + clamp(p) * (r.height - innerHeight), behavior: reduce ? "auto" : "smooth" });
     };
     AD.forEach((li, i) => {
-      on(li, "click", () => toApp(i));
+      on(li, "click", () => (isPhone() ? dealTo(i, true) : toApp(i)));
       on(li, "keydown", byKey);
     });
-    /* a tap on the card in front deals the next one */
-    apCards.forEach((c) => on(c, "click", () => toApp(Math.min(M - 1, AP.cur + 1))));
+    /* a tap on the card in front deals the next one (a finger that has just let a card go is not a tap) */
+    apCards.forEach((c) =>
+      on(c, "click", () => {
+        if (!isPhone()) return toApp(Math.min(M - 1, AP.cur + 1));
+        if (performance.now() - DK.dropped > 350) dealTo(AP.cur + 1, true);
+      })
+    );
     watch((es) => es.forEach((e) => {
       if (e.isIntersecting) ap.classList.add("in");
     }), { threshold: 0.3 }).observe(apPin);
-    on(window, "resize", apMeasure);
+    on(window, "resize", () => {
+      apMeasure();
+      /* turned to a phone's width or back: the deck stands on a whole card, wherever the scroll had it */
+      if (isPhone()) {
+        AP.pos = clamp(Math.round(AP.pos), 0, M - 1);
+        DK.t = 1;
+      }
+      kick();
+    });
   }
 
   /* ---------- 6. the end: the phone on a dark stage under one white light, celebrating your news ---------- */
@@ -1233,15 +1475,13 @@ export function startLook(root: HTMLElement): () => void {
   });
 
   /* ---------- set it all up ---------- */
-  measure2();
   apMeasure();
   const settle = () => {
     if (!alive) return;
     layout(true);
-    measure2();
     apMeasure();
     sayCur = -1;
-    if (cur2 >= 1) tabTo(cur2);
+    hlTo(Math.max(0, ST.at));
     kick();
   };
   if (document.fonts) document.fonts.ready.then(settle).catch(() => {});
