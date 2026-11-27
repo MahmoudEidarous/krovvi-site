@@ -1,477 +1,340 @@
 {
-  "taken": "2026-11-19 23:04",
-  "screen": [
-    402,
-    874
-  ],
-  "themes": {
-    "purple": {
-      "stills": [
-        "checkin",
-        "checkin-end",
-        "chrome-bot",
-        "chrome-top",
-        "days",
-        "days-end",
-        "flame",
-        "flame-end",
-        "game-chess-mid",
-        "game-countries-mid",
-        "game-five-mid",
-        "game-fleet-mid",
-        "game-four-mid",
-        "game-groups-mid",
-        "game-higher-mid",
-        "game-hunt-mid",
-        "game-sudoku-mid",
-        "game-trivia-mid",
-        "hero",
-        "hero-great",
-        "hero-great-end",
-        "hero-low",
-        "hero-low-end",
-        "hero-okay",
-        "hero-okay-end",
-        "memory",
-        "memory-end",
-        "news",
-        "news-end",
-        "page-food",
-        "page-habits-own",
-        "page-health",
-        "page-library",
-        "page-money",
-        "page-shopping",
-        "page-study",
-        "page-todo-own",
-        "vent",
-        "vent-end",
-        "x-fitness",
-        "x-focus",
-        "x-meal",
-        "x-money",
-        "x-reading",
-        "x-shop",
-        "x-skin",
-        "x-sleep",
-        "x-study",
-        "x-water"
-      ],
-      "films": {
-        "x-focus": 6.1,
-        "x-skin": 0.47,
-        "x-water": 0.87,
-        "checkin": 5.3,
-        "days": 1.57,
-        "flame": 4.57,
-        "hero-great": 4.37,
-        "hero-low": 4.2,
-        "hero-okay": 3.17,
-        "memory": 4.2,
-        "news": 5.23,
-        "vent": 4.17
-      }
-    },
-    "ocean": {
-      "stills": [
-        "checkin",
-        "checkin-end",
-        "chrome-bot",
-        "chrome-top",
-        "days",
-        "days-end",
-        "flame",
-        "flame-end",
-        "game-chess-mid",
-        "game-countries-mid",
-        "game-five-mid",
-        "game-fleet-mid",
-        "game-four-mid",
-        "game-groups-mid",
-        "game-higher-mid",
-        "game-hunt-mid",
-        "game-sudoku-mid",
-        "game-trivia-mid",
-        "hero",
-        "hero-great",
-        "hero-great-end",
-        "hero-low",
-        "hero-low-end",
-        "hero-okay",
-        "hero-okay-end",
-        "memory",
-        "memory-end",
-        "news",
-        "news-end",
-        "page-food",
-        "page-habits-own",
-        "page-health",
-        "page-library",
-        "page-money",
-        "page-shopping",
-        "page-study",
-        "page-todo-own",
-        "vent",
-        "vent-end",
-        "x-fitness",
-        "x-focus",
-        "x-meal",
-        "x-money",
-        "x-reading",
-        "x-shop",
-        "x-skin",
-        "x-sleep",
-        "x-study",
-        "x-water"
-      ],
-      "films": {
-        "x-focus": 7.13,
-        "x-skin": 0.57,
-        "x-water": 0.9,
-        "checkin": 3.77,
-        "days": 1.57,
-        "flame": 5.17,
-        "hero-great": 4.33,
-        "hero-low": 4.33,
-        "hero-okay": 3.33,
-        "memory": 3.93,
-        "news": 5.4,
-        "vent": 3.67
-      }
-    },
-    "coral": {
-      "stills": [
-        "checkin",
-        "checkin-end",
-        "chrome-bot",
-        "chrome-top",
-        "days",
-        "days-end",
-        "flame",
-        "flame-end",
-        "game-chess-mid",
-        "game-countries-mid",
-        "game-five-mid",
-        "game-fleet-mid",
-        "game-four-mid",
-        "game-groups-mid",
-        "game-higher-mid",
-        "game-hunt-mid",
-        "game-sudoku-mid",
-        "game-trivia-mid",
-        "hero",
-        "hero-great",
-        "hero-great-end",
-        "hero-low",
-        "hero-low-end",
-        "hero-okay",
-        "hero-okay-end",
-        "memory",
-        "memory-end",
-        "news",
-        "news-end",
-        "page-food",
-        "page-habits-own",
-        "page-health",
-        "page-library",
-        "page-money",
-        "page-shopping",
-        "page-study",
-        "page-todo-own",
-        "vent",
-        "vent-end",
-        "x-fitness",
-        "x-focus",
-        "x-meal",
-        "x-money",
-        "x-reading",
-        "x-shop",
-        "x-skin",
-        "x-sleep",
-        "x-study",
-        "x-water"
-      ],
-      "films": {
-        "x-focus": 7.23,
-        "x-skin": 0.5,
-        "x-water": 0.97,
-        "checkin": 3.77,
-        "days": 1.57,
-        "flame": 5.9,
-        "hero-great": 4.4,
-        "hero-low": 3.87,
-        "hero-okay": 3.37,
-        "memory": 4.1,
-        "news": 5.63,
-        "vent": 4.2
-      }
-    },
-    "mono": {
-      "stills": [
-        "checkin",
-        "checkin-end",
-        "chrome-bot",
-        "chrome-top",
-        "days",
-        "days-end",
-        "flame",
-        "flame-end",
-        "game-chess-mid",
-        "game-countries-mid",
-        "game-five-mid",
-        "game-fleet-mid",
-        "game-four-mid",
-        "game-groups-mid",
-        "game-higher-mid",
-        "game-hunt-mid",
-        "game-sudoku-mid",
-        "game-trivia-mid",
-        "hero",
-        "hero-great",
-        "hero-great-end",
-        "hero-low",
-        "hero-low-end",
-        "hero-okay",
-        "hero-okay-end",
-        "memory",
-        "memory-end",
-        "news",
-        "news-end",
-        "page-food",
-        "page-habits-own",
-        "page-health",
-        "page-library",
-        "page-money",
-        "page-shopping",
-        "page-study",
-        "page-todo-own",
-        "vent",
-        "vent-end",
-        "x-fitness",
-        "x-focus",
-        "x-meal",
-        "x-money",
-        "x-reading",
-        "x-shop",
-        "x-skin",
-        "x-sleep",
-        "x-study",
-        "x-water"
-      ],
-      "films": {
-        "x-focus": 6.1,
-        "x-skin": 0.63,
-        "x-water": 0.77,
-        "checkin": 4.4,
-        "days": 1.5,
-        "flame": 5.3,
-        "hero-great": 4.27,
-        "hero-low": 5,
-        "hero-okay": 2.9,
-        "memory": 3.93,
-        "news": 5.47,
-        "vent": 4.07
-      }
-    }
-  },
-  "frames": {
-    "hero-great": {
-      "width": 107.66666412353516,
-      "height": 36,
-      "x": 16,
-      "y": 573.6666717529297
-    },
-    "hero-okay": {
-      "y": 573.6666717529297,
-      "width": 97,
-      "x": 131.66666412353516,
-      "height": 36
-    },
-    "hero-low": {
-      "width": 145.6666717529297,
-      "y": 573.6666717529297,
-      "x": 236.6666717529297,
-      "height": 36
-    }
-  },
-  "sizes": {
-    "x-day": [
-      402,
-      487
-    ],
-    "x-focus": [
-      402,
-      389
-    ],
-    "x-money": [
-      402,
-      509
-    ],
-    "x-skin": [
-      402,
-      439
-    ],
-    "x-study": [
-      402,
-      487
-    ],
-    "x-water": [
-      402,
-      439
-    ],
-    "x-fitness": [
-      402,
-      439
-    ],
-    "x-meal": [
-      402,
-      463
-    ],
-    "x-reading": [
-      402,
-      439
-    ],
-    "x-sleep": [
-      402,
-      389
-    ],
-    "chrome-top": [
-      402,
-      139
-    ],
-    "chrome-bot": [
-      402,
-      126
-    ],
-    "game-chess-mid": [
-      402,
-      804
-    ],
-    "game-countries-mid": [
-      402,
-      804
-    ],
-    "game-five-mid": [
-      402,
-      804
-    ],
-    "game-fleet-mid": [
-      402,
-      804
-    ],
-    "game-four-mid": [
-      402,
-      804
-    ],
-    "game-groups-mid": [
-      402,
-      804
-    ],
-    "game-higher-mid": [
-      402,
-      804
-    ],
-    "game-hunt-mid": [
-      402,
-      804
-    ],
-    "game-sudoku-mid": [
-      402,
-      804
-    ],
-    "game-trivia-mid": [
-      402,
-      804
-    ],
-    "page-food": [
-      402,
-      804
-    ],
-    "page-habits-own": [
-      402,
-      804
-    ],
-    "page-health": [
-      402,
-      804
-    ],
-    "page-library": [
-      402,
-      804
-    ],
-    "page-money": [
-      402,
-      804
-    ],
-    "page-study": [
-      402,
-      804
-    ],
-    "page-todo-own": [
-      402,
-      804
-    ],
-    "x-shop": [
-      402,
-      805
-    ],
-    "page-shopping": [
-      402,
-      804
-    ]
-  },
-  "cuts": {
-    "card-shop": {
-      "y": 546,
-      "h": 2414,
-      "width": 1206,
-      "seam": 1800,
-      "d": 895
-    },
-    "card-fitness": {
-      "y": 546,
-      "h": 1318,
-      "width": 1206
-    },
-    "card-focus": {
-      "y": 546,
-      "h": 1168,
-      "width": 1206
-    },
-    "card-meal": {
-      "y": 546,
-      "h": 1388,
-      "width": 1206
-    },
-    "card-money": {
-      "y": 539,
-      "h": 1526,
-      "width": 1206
-    },
-    "card-reading": {
-      "y": 546,
-      "h": 1318,
-      "width": 1206
-    },
-    "card-skin": {
-      "y": 546,
-      "h": 1318,
-      "width": 1206
-    },
-    "card-sleep": {
-      "y": 546,
-      "h": 1168,
-      "width": 1206
-    },
-    "card-study": {
-      "y": 546,
-      "h": 1460,
-      "width": 1206
-    },
-    "card-water": {
-      "y": 546,
-      "h": 1318,
-      "width": 1206
-    }
+ "taken": "2026-11-27 16:26",
+ "screen": [
+  402,
+  874
+ ],
+ "themes": {
+  "purple": {
+   "stills": [
+    "checkin",
+    "checkin-end",
+    "chrome-bot",
+    "chrome-top",
+    "days",
+    "days-end",
+    "flame",
+    "flame-end",
+    "game-chess-mid",
+    "game-countries-mid",
+    "game-five-mid",
+    "game-fleet-mid",
+    "game-four-mid",
+    "game-groups-mid",
+    "game-higher-mid",
+    "game-hunt-mid",
+    "game-sudoku-mid",
+    "game-trivia-mid",
+    "hero",
+    "hero-great",
+    "hero-great-end",
+    "hero-in",
+    "hero-in-end",
+    "hero-low",
+    "hero-low-end",
+    "hero-okay",
+    "hero-okay-end",
+    "home",
+    "memory",
+    "memory-end",
+    "news",
+    "news-end",
+    "page-entertainment",
+    "page-fitness",
+    "page-food",
+    "page-habits",
+    "page-habits-own",
+    "page-health",
+    "page-kitchen",
+    "page-library",
+    "page-money",
+    "page-shopping",
+    "page-study",
+    "page-todo",
+    "page-todo-own",
+    "vent",
+    "vent-end",
+    "voice",
+    "voice-end",
+    "x-fitness",
+    "x-focus",
+    "x-meal",
+    "x-money",
+    "x-month",
+    "x-reading",
+    "x-shop",
+    "x-skin",
+    "x-sleep",
+    "x-study",
+    "x-water",
+    "x-weather",
+    "x-weight"
+   ],
+   "films": {
+    "x-focus": 5.23,
+    "x-skin": 2.2,
+    "x-water": 2.9,
+    "checkin": 3.87,
+    "days": 2.8,
+    "flame": 4.5,
+    "hero-great": 5.03,
+    "hero-in": 4.03,
+    "hero-low": 4.63,
+    "hero-okay": 3.37,
+    "memory": 5,
+    "news": 5.07,
+    "vent": 4.13,
+    "voice": 6.03
+   }
   }
+ },
+ "frames": {
+  "hero-great": {
+   "y": 510,
+   "width": 102.66666412353516,
+   "x": 16,
+   "height": 36
+  },
+  "hero-okay": {
+   "y": 510,
+   "width": 93.00000762939453,
+   "height": 36,
+   "x": 126.66666412353516
+  },
+  "hero-low": {
+   "width": 138.3333282470703,
+   "x": 227.6666717529297,
+   "height": 36,
+   "y": 510
+  }
+ },
+ "sizes": {
+  "x-day": [
+   402,
+   487
+  ],
+  "x-focus": [
+   402,
+   437
+  ],
+  "x-money": [
+   402,
+   431
+  ],
+  "x-skin": [
+   402,
+   451
+  ],
+  "x-study": [
+   402,
+   505
+  ],
+  "x-water": [
+   402,
+   425
+  ],
+  "x-fitness": [
+   402,
+   393
+  ],
+  "x-meal": [
+   402,
+   442
+  ],
+  "x-reading": [
+   402,
+   427
+  ],
+  "x-sleep": [
+   402,
+   375
+  ],
+  "chrome-top": [
+   402,
+   139
+  ],
+  "chrome-bot": [
+   402,
+   126
+  ],
+  "game-chess-mid": [
+   402,
+   804
+  ],
+  "game-countries-mid": [
+   402,
+   804
+  ],
+  "game-five-mid": [
+   402,
+   804
+  ],
+  "game-fleet-mid": [
+   402,
+   804
+  ],
+  "game-four-mid": [
+   402,
+   804
+  ],
+  "game-groups-mid": [
+   402,
+   804
+  ],
+  "game-higher-mid": [
+   402,
+   804
+  ],
+  "game-hunt-mid": [
+   402,
+   804
+  ],
+  "game-sudoku-mid": [
+   402,
+   804
+  ],
+  "game-trivia-mid": [
+   402,
+   804
+  ],
+  "page-food": [
+   402,
+   804
+  ],
+  "page-habits-own": [
+   402,
+   804
+  ],
+  "page-health": [
+   402,
+   804
+  ],
+  "page-library": [
+   402,
+   804
+  ],
+  "page-money": [
+   402,
+   804
+  ],
+  "page-study": [
+   402,
+   804
+  ],
+  "page-todo-own": [
+   402,
+   804
+  ],
+  "x-shop": [
+   402,
+   759
+  ],
+  "page-shopping": [
+   402,
+   804
+  ],
+  "x-month": [
+   402,
+   566
+  ],
+  "x-weather": [
+   402,
+   717
+  ],
+  "x-weight": [
+   402,
+   469
+  ],
+  "page-entertainment": [
+   402,
+   804
+  ],
+  "page-fitness": [
+   402,
+   804
+  ],
+  "page-habits": [
+   402,
+   804
+  ],
+  "page-kitchen": [
+   402,
+   804
+  ],
+  "page-todo": [
+   402,
+   804
+  ]
+ },
+ "cuts": {
+  "card-shop": {
+   "y": 558,
+   "h": 2278,
+   "width": 1206,
+   "seam": 1800,
+   "d": 771
+  },
+  "card-fitness": {
+   "y": 558,
+   "h": 1180,
+   "width": 1206
+  },
+  "card-focus": {
+   "y": 558,
+   "h": 1312,
+   "width": 1206
+  },
+  "card-meal": {
+   "y": 558,
+   "h": 1326,
+   "width": 1206
+  },
+  "card-money": {
+   "y": 558,
+   "h": 1292,
+   "width": 1206
+  },
+  "card-reading": {
+   "y": 558,
+   "h": 1280,
+   "width": 1206
+  },
+  "card-skin": {
+   "y": 558,
+   "h": 1352,
+   "width": 1206
+  },
+  "card-sleep": {
+   "y": 558,
+   "h": 1124,
+   "width": 1206
+  },
+  "card-study": {
+   "y": 552,
+   "h": 1514,
+   "width": 1206
+  },
+  "card-water": {
+   "y": 558,
+   "h": 1276,
+   "width": 1206
+  },
+  "card-month": {
+   "y": 368,
+   "h": 1698,
+   "width": 1206
+  },
+  "card-weather": {
+   "y": 558,
+   "h": 2152,
+   "width": 1206,
+   "seam": 1800,
+   "d": 646
+  },
+  "card-weight": {
+   "y": 558,
+   "h": 1408,
+   "width": 1206
+  }
+ }
 }

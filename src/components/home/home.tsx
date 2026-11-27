@@ -66,14 +66,14 @@ const STEPS = [
     h: ["No typing?", "Just talk."],
     line: "Send a voice note. It answers in a voice of its own.",
     scene: "voice",
-    alt: "You send Krovvi a voice note, and it answers with a voice note of its own.",
+    alt: "You send Krovvi a voice note. It answers with a voice note of its own, its words written under it: three hours of sleep and you still smashed that interview? respect. coffee first, then tell me everything.",
   },
   {
     tab: "Your days",
     h: ["It keeps", "your days."],
     line: "Every day you tell it becomes a page, with its own picture.",
     scene: "days",
-    alt: "Days, in Krovvi. A flame for each day of the week. Today: The bank said yes. The flat is happening. Under it, Thursday's page with the picture Krovvi drew for it.",
+    alt: "Days, in Krovvi. A flame for each day of the week. Today: The bank said yes. The flat is happening. A tap on Thursday opens its page: You named the candle line Tallowmere, under the picture Krovvi drew for that day, with what it made with you that day.",
   },
 ].filter((s) => hasStill(s.scene) || hasFilm(s.scene));
 
@@ -93,7 +93,7 @@ const GAMES = [
 
 /**
  * Just say it: what you said, and what it became. Each picture is the exchange itself, cut out of the app's chat.
- * `m` marks the ones a phone shows (there the chat is the page, at the app's own size: six is a full scroll already);
+ * `m` marks the ones a phone shows (there the chat is the page, at the app's own size: five is a full scroll already);
  * `ask` marks what you ask for instead of tell, answered with the real thing.
  */
 const SAID = [
@@ -108,7 +108,7 @@ const SAID = [
   { key: "study", name: "Study", line: "Flashcards, made from your course.", said: "make me flashcards for linkage" },
   { key: "month", name: "Your month", line: "Where the money went, drawn for you.", said: "how's my month looking?", m: true, ask: true },
   { key: "weight", name: "On track?", line: "Your line against the plan.", said: "am i on track?", ask: true },
-  { key: "weather", name: "Weather", line: "The week ahead, where you are.", said: "weather this week?", m: true, ask: true },
+  { key: "weather", name: "Weather", line: "The week ahead, where you are.", said: "weather this week?", ask: true },
   { key: "shop", name: "Shopping", line: "Found in real shops, in your size.", said: "i need running shoes for my daily road runs. i wear 43", m: true, ask: true },
 ].filter((x) => hasStill(`x-${x.key}`) && !!sizeOf(`x-${x.key}`));
 /** Where what you ask for begins: a phone puts a line of its own there. */
@@ -120,12 +120,12 @@ const FIRST_ASK = SAID.findIndex((x) => x.ask);
  * by side. An app whose page was not taken is left out, so the list is always what the pictures show.
  */
 export const APPS = [
-  { name: "page-money", title: "Money", line: "Your month, your bills, and what's left.", tone: "#1B8A57" },
+  { name: "page-money", title: "Money", line: "Your month, your bills, and what's left.", tone: "#0D7A4E" },
   { name: "page-health", title: "Health", line: "Your medicine, your sleep, and how you feel.", tone: "#C51F5B" },
-  { name: "page-study", title: "Study", line: "Your exams, your notes, your cards.", tone: "#B07A0A" },
+  { name: "page-study", title: "Study", line: "Your exams, your notes, your cards.", tone: "#A87400" },
   { name: "page-entertainment", title: "Entertainment", line: "What you're watching, and what's next.", tone: "#7A2DB3" },
   { name: "page-food", title: "Food", line: "Your day on a plate, and your kitchen.", tone: "#4C7A10" },
-  { name: "page-shopping", title: "Shopping", line: "Your wish lists: the photo, the price, the shop.", tone: "#C8590B" },
+  { name: "page-shopping", title: "Shopping", line: "Your wish lists: the photo, the price, the shop.", tone: "#B85600" },
   { name: "page-todo", title: "To-do", line: "Today, and what can wait.", tone: "#5E45E8" },
   { name: "page-fitness", title: "Fitness", line: "Your steps, your training, your week.", tone: "#C51F5B" },
   { name: "page-library", title: "Library", line: "Your recordings, notes, files and photos, kept.", tone: "#3545C4" },
@@ -401,7 +401,7 @@ function Said() {
                 {i === FIRST_ASK && (
                   <li className="say-ask" aria-hidden="true">
                     <b>Or just ask.</b>
-                    <span>It answers with the real thing: a chart, the weather, shoes in your size.</span>
+                    <span>It answers with the real thing: your month drawn as a chart, shoes in your size.</span>
                   </li>
                 )}
                 <li data-x={x.key} data-m={x.m ? "" : undefined}>
@@ -461,7 +461,7 @@ function Apps() {
               <p className="ap-p">Every card opens a place of its own.</p>
               <div className="ap-names" id="apNames">
                 {APPS.map((a, i) => (
-                  <div key={a.name} className={`an${i === 0 ? " on" : ""}`}>
+                  <div key={a.name} className={`an${i === 0 ? " on" : ""}`} style={{ "--n": Math.max(8, a.title.length) } as React.CSSProperties}>
                     <h3>
                       <span className="m">
                         <span>{a.title}</span>

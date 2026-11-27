@@ -24,13 +24,29 @@ mkdir -p "$RAW"
 T() { local secs=$1; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
 UI() { T 60 python3 "$HERE/idb_ui.py" "$UDID" "$@"; }
 say() { print -r -- "[take] $*"; }
-bar() { T 15 xcrun simctl status_bar "$UDID" override --time "$1" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100 >/dev/null 2>&1; }
+# The status bar set to a time, checked by reading the override back, and tried again: on 27 November 2026 the override
+# stopped taking after the first app page of a run (exit 22, nothing said), and every picture after it kept the time before.
+# simctl reads a time on the hour ("12:00") as a broken date ("Invalid, non-ISO date/time string", code 22): such a time
+# goes as today's date and that time in the phone's own zone, which the bar shows as the time alone.
+bar() {
+  local i err when=$1
+  [[ $1 == *:00 ]] && when="$(date +%Y-%m-%d)T$1:00$(date +%z | sed -E 's/([0-9]{2})$/:\1/')"
+  for i in 1 2 3 4; do
+    err=$(T 15 xcrun simctl status_bar "$UDID" override --time "$when" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100 2>&1 >/dev/null)
+    T 10 xcrun simctl status_bar "$UDID" list 2>/dev/null | grep -q -- "$1" && return 0
+    [[ $i == 2 ]] && { T 10 xcrun simctl status_bar "$UDID" clear >/dev/null 2>&1; sleep 0.5; }
+    sleep 0.8
+  done
+  say "the status bar did not take $1: ${err:-no error said}"
+}
 visit() { T 20 xcrun simctl openurl "$UDID" "krovvi:///$1"; }
 shot() { T 30 xcrun simctl io "$UDID" screenshot --type=png "$RAW/$1.png" >/dev/null 2>&1 && say "picture $1" || say "NO picture for $1"; }
-# The scene's own clock, read off the screen; nothing for a page that says none.
+# The scene's own clock, read off the screen; a page that says none (Days, the games, the library) takes CLOCK when it is
+# set, so its bar too has a time that suits it, a full battery and no charging mark.
 clock() {
   local c
   c=$(T 25 "$IDB" ui describe-all --udid "$UDID" 2>/dev/null | grep -o 'site-clock [0-9][0-9]:[0-9][0-9]' | head -1 | awk '{print $2}')
+  [[ -z $c && -n ${CLOCK:-} ]] && c=$CLOCK
   [[ -n $c ]] && { bar "$c"; say "clock $c"; }
 }
 REC=""

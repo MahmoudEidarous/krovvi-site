@@ -14,6 +14,9 @@
 // same places, so a picture, its film and the room the page holds for them agree in every colour.
 // For every raw film <name>.mov: <name>.mp4 (804 wide, from just before the first move to just after the last),
 // <name>.webp (its first moment) and, from <name>-end.png, <name>-end.webp (its last, sharper than the film's).
+// 27 November 2026: hero-in (the hero playing in from its opening), voice (a voice note playing), home, three asked
+// exchanges (x-month, x-weight, x-weather) and the apps' pages as the phone opens them (page-fitness, -entertainment,
+// -habits, -todo, -kitchen) join the names served; every older name stays.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -55,24 +58,37 @@ async function webp(input, name) {
 async function exchangeBox(file) {
   const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
-  const top0 = Math.round(height * 0.16); // under the top bar and the day's line
+  // under the top row (its buttons end at 106 points since 23 November 2026); the day's capsule under it is passed over
+  // by its own rule below, so a question standing right under the row (a chat scrolled to its end) is not cut into
+  const top0 = Math.round(height * 0.135); // 118 points: the top row's shadow fades out at 116
   const bottom0 = Math.round(height * 0.84); // over the text box
   const busy = [];
+  const centred = [];
   for (let y = 0; y < height; y += 1) {
     const row = y * width * channels;
     const gr = data[row + 6 * channels];
     const gg = data[row + 6 * channels + 1];
     const gb = data[row + 6 * channels + 2];
     let far = 0;
+    let first = -1;
+    let last = -1;
     for (let x = 0; x < width; x += 2) {
       const p = row + x * channels;
-      if (Math.abs(data[p] - gr) + Math.abs(data[p + 1] - gg) + Math.abs(data[p + 2] - gb) > 14) far += 2;
+      if (Math.abs(data[p] - gr) + Math.abs(data[p + 1] - gg) + Math.abs(data[p + 2] - gb) > 14) {
+        far += 2;
+        if (first < 0) first = x;
+        last = x;
+      }
     }
     busy.push(far / width);
+    // a row whose marks stand in the middle, clear of both sides: the day's capsule, never a bubble (theirs keep to the
+    // right, Krovvi's and the cards to the left)
+    centred.push(first > width * 0.2 && last < width * 0.8);
   }
-  // the day's line ("Today 11:01") is small grey words: the exchange starts at the first row that is mostly a bubble
+  // the day's line ("Today 11:01", a small capsule in the middle since 23 November 2026): the exchange starts at the
+  // first row that is mostly a bubble and not that capsule
   let top = top0;
-  while (top < bottom0 && busy[top] < 0.2) top += 1;
+  while (top < bottom0 && (busy[top] < 0.2 || centred[top])) top += 1;
   // the card is the last wide block; the small marks under it are narrow, so the end is the last row wider than a third
   let bottom = bottom0;
   while (bottom > top && busy[bottom] < 0.5) bottom -= 1;
@@ -131,7 +147,9 @@ async function tallCut(file, fileB) {
 async function cutOf(name, file) {
   if (THEME !== "purple" && cuts[name]) return cuts[name];
   const fileB = file.replace(/\.png$/, "-b.png");
-  const cut = existsSync(fileB) ? await tallCut(file, fileB) : await exchangeCut(file);
+  // taken twice, but the finger moved nothing (the exchange fit the screen after all): one picture is the whole of it
+  const joined = existsSync(fileB) ? await tallCut(file, fileB).catch((error) => (console.log(`one picture for ${name}: ${error.message}`), null)) : null;
+  const cut = joined ?? (await exchangeCut(file));
   if (THEME === "purple") cuts[name] = cut;
   return cut;
 }
@@ -181,15 +199,51 @@ function moves(file) {
   const firstEnd = ev.find((e) => e[0] === "end")?.[1] ?? null;
   let lastStart = null;
   for (const [kind, t] of ev) lastStart = kind === "start" ? t : null;
-  return { firstEnd, lastStart };
+  // every moment the picture starts to move, for a start read after a given moment; and each still stretch [from, to]
+  const ends = ev.filter((e) => e[0] === "end").map((e) => e[1]);
+  const stills = [];
+  for (let i = 0; i < ev.length; i += 1) if (ev[i][0] === "start") stills.push([ev[i][1], ev[i + 1]?.[0] === "end" ? ev[i + 1][1] : Infinity]);
+  return { firstEnd, lastStart, ends, stills };
+}
+
+/**
+ * The first moment a film shows the scene's own page (27 November 2026): Home's apps button, at the top left, drawn
+ * where it stands at the film's end. A chat that types by itself is filmed from the bench's empty page before it (take.sh
+ * ask), which has no such button; the site's story must open on the scene itself, never on that page.
+ */
+function sceneAt(file) {
+  const dims = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", file]).toString().trim().split(",").map(Number);
+  const k = dims[0] / POINTS;
+  const box = { x: Math.round(12 * k), y: Math.round(60 * k), w: Math.round(48 * k), h: Math.round(48 * k) };
+  const raw = execFileSync("ffmpeg", ["-v", "error", "-i", file, "-vf", `fps=30,crop=${box.w}:${box.h}:${box.x}:${box.y},format=gray`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 29 });
+  const n = box.w * box.h;
+  const frames = Math.floor(raw.length / n);
+  if (frames < 2) return 0;
+  const last = raw.subarray((frames - 1) * n, frames * n);
+  for (let i = 0; i < frames; i += 1) {
+    const frame = raw.subarray(i * n, (i + 1) * n);
+    let d = 0;
+    for (let j = 0; j < n; j += 3) d += Math.abs(frame[j] - last[j]);
+    if (d / (n / 3) < 5) return i / 30;
+  }
+  return 0;
 }
 
 async function film(file, name, how, cut = null) {
   const dur = probe(file);
-  const { firstEnd, lastStart } = moves(file);
+  const { firstEnd, lastStart, stills } = moves(file);
   let start = 0;
   if (how === "tap" && firstEnd !== null) start = Math.max(0, firstEnd - (cut ? 0.6 : 0.35));
-  if (how === "ask" && firstEnd !== null) start = firstEnd + 0.55;
+  if (how === "ask") {
+    // from the scene's own page, whole (its top row drawn, the flame's glyph in it, which comes a moment after the
+    // page), standing still about 0.4 s before its first move: the end of the first still stretch of half a second
+    // or more after the page is there
+    const at = sceneAt(file);
+    const still = stills.find(([from, to]) => from >= at - 0.05 && to - from >= 0.5) ?? null;
+    start = still === null ? at : Math.max(still[0], Math.min(still[1], dur) - 0.4);
+  }
+  // the hero playing in: about half a second of the chat as it stood last night, then the check-in's steps
+  if (how === "play" && firstEnd !== null) start = Math.max(0, firstEnd - 0.6);
   if (how === "run") start = 0.2;
   let end = Math.min(dur, (lastStart ?? dur) + (cut ? 0.9 : 0.6));
   if (end - start < 1) end = dur;
@@ -213,13 +267,16 @@ const films = ONLY.length ? { ...(mine.films ?? {}) } : {};
 const sizes = { ...(old.sizes ?? {}) };
 const cuts = { ...(old.cuts ?? {}) };
 // How each film starts, by its name: a tap's film from just before the first move; a chat that types by itself from the open.
-const HOW = { vent: "ask", memory: "ask", news: "ask", flame: "ask", "card-focus": "run" };
+const HOW = { vent: "ask", memory: "ask", news: "ask", flame: "ask", "hero-in": "play", "card-focus": "run" };
 /** What the page shows today: only these are sized and served (the raw folder keeps everything that was taken). */
 const USED = new Set([
-  "hero", "hero-great", "hero-okay", "hero-low", "hero-great-end", "hero-okay-end", "hero-low-end",
+  "hero", "hero-great", "hero-okay", "hero-low", "hero-great-end", "hero-okay-end", "hero-low-end", "hero-in", "hero-in-end",
   "vent", "vent-end", "checkin", "checkin-end", "news", "news-end", "memory", "memory-end", "days", "days-end", "flame", "flame-end",
+  "voice", "voice-end", "home",
   "card-water", "card-skin", "card-focus", "card-sleep", "card-meal", "card-fitness", "card-reading", "card-money", "card-study", "card-shop",
+  "card-month", "card-weight", "card-weather",
   "page-money", "page-study", "page-food", "page-health", "page-habits-own", "page-todo-own", "page-library", "page-shopping",
+  "page-fitness", "page-entertainment", "page-habits", "page-todo", "page-kitchen",
   "game-chess-mid", "game-four-mid", "game-five-mid", "game-sudoku-mid", "game-fleet-mid", "game-hunt-mid", "game-higher-mid", "game-groups-mid", "game-trivia-mid", "game-countries-mid",
 ]);
 

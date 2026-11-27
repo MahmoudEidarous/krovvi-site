@@ -222,7 +222,9 @@
 /* the app in front, by name: each name rolls up from under its own edge as the one before rolls away */
 .ap-names { position: relative; margin-top: clamp(20px, 5vh, 56px); height: calc(clamp(76px, 11.4vw, 196px) * 1.02 + 3.6em); }
 .an { position: absolute; left: 0; top: 0; right: 0; pointer-events: none; }
-.an h3 { font-family: var(--display); font-weight: 800; font-size: min(clamp(76px, 11.4vw, 196px), 26.5cqw); line-height: .9; letter-spacing: -.036em; color: #fff; }
+/* a name is as big as its column allows and no bigger: the size that fits eight letters (Shopping), less for a longer
+   name by its own count of letters (--n: Entertainment has thirteen) */
+.an h3 { font-family: var(--display); font-weight: 800; font-size: min(clamp(76px, 11.4vw, 196px), calc(200cqw / var(--n, 8))); line-height: .9; letter-spacing: -.036em; color: #fff; white-space: nowrap; }
 .an .m > span { transform: translateY(128%); transition: transform .32s cubic-bezier(.5,0,.75,0); }
 .an.was .m > span { transform: translateY(-128%); }
 .an.on .m > span { transform: none; transition: transform .8s var(--calm) .06s; }
@@ -290,14 +292,16 @@
   /* the first screen on a phone: the name, one line, and the app already talking. The phone is nearly as wide as the
      one in your hand; the night sheet comes up over its lower part, where a new chat is still empty */
   .hero { overflow: clip; }
-  .hero-in { min-height: 0; padding: 84px 16px 0; text-align: center; }
-  .atitle { white-space: normal; font-size: var(--fs, min(132px, calc((100vw - 32px) * .2067))); }
+  .hero-in { min-height: 0; padding: 72px 16px 0; text-align: center; }
+  .atitle { white-space: normal; font-size: var(--fs, min(132px, calc((100vw - 32px) * .194))); }
   .atitle .ln { display: block; }
   .hero-top { display: block; position: relative; z-index: 0; width: 100%; }
-  .aline { display: block; max-width: 330px; margin: 14px auto 0; font-size: 17.5px; line-height: 1.34; letter-spacing: -.012em; color: var(--soft); text-wrap: balance; }
+  .aline { display: block; max-width: 330px; margin: 10px auto 0; font-size: 17.5px; line-height: 1.34; letter-spacing: -.012em; color: var(--soft); text-wrap: balance; }
   .js .aline { opacity: 0; }
   .js.k-on .aline { animation: linein .9s var(--calm) .3s both; }
-  .hero-ph { --ph: calc(min(86vw, 400px) / 428 * 900); order: 2; margin-top: 22px; margin-bottom: calc(var(--ph) * -.27 + var(--sheet)); }
+  /* sized so that Krovvi's question and the three answers under it stand above the bottom of the first screen on
+     today's iPhones; the night sheet comes up over the phone's text box, under where a reply ends */
+  .hero-ph { --ph: calc(min(80vw, 380px) / 428 * 900); order: 2; margin-top: 12px; margin-bottom: calc(var(--ph) * -.14 + var(--sheet)); }
   /* on a phone the top bar's button is the one way to get it, and the one line stands for the corner's */
   .asub, .acta { display: none; }
 
@@ -358,7 +362,7 @@
   .ap-h { font-size: clamp(22px, 6.2vw, 30px); }
   .ap-p { font-size: 15px; margin-top: 4px; }
   .ap-names { margin-top: 10px; width: 100%; height: calc(clamp(56px, 17vw, 92px) * 1.02 + 2.4em); }
-  .an h3 { font-size: clamp(56px, 17vw, 92px); }
+  .an h3 { font-size: min(clamp(56px, 17vw, 92px), calc(200cqw / var(--n, 8))); }
   .an p { margin: 6px auto 0; font-size: 16px; max-width: 320px; }
   /* on a phone the row of names is a row of marks: the one in front longer and white */
   .ap-dots { margin: 0; gap: 6px; justify-content: center; }
@@ -384,7 +388,7 @@
     /* a line of words is short: it would be in place before it is seen, so it takes a little longer than its own height */
     .say-feed .say-tag, .say-ask > * { animation-range: entry 0px entry 170px; }
     /* the name holds still and falls back as the phone comes up over it: the app in front of the name */
-    .hero-top { position: sticky; top: 84px; animation: recede linear both; animation-timeline: scroll(root block); animation-range: 0px 330px; }
+    .hero-top { position: sticky; top: 72px; animation: recede linear both; animation-timeline: scroll(root block); animation-range: 0px 330px; }
     /* the games: the one in the middle of the row stands whole, its neighbours a little back */
     .pl-card { animation: midrow linear both; animation-timeline: view(inline); }
   }

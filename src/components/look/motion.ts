@@ -382,7 +382,9 @@ export function startLook(root: HTMLElement): () => void {
     const natural = phone ? Math.max(...$$(".ln", title).map(wide)) : wide(title);
     title.style.fontSize = "";
     if (!natural) return;
-    const fs = Math.min(phone ? 132 : 250, (100 * W * (phone ? 0.98 : 0.985)) / natural);
+    /* on a phone the name leaves a little air at its sides, so the phone under it and Krovvi's question in it stand
+       above the bottom of the first screen */
+    const fs = Math.min(phone ? 132 : 250, (100 * W * (phone ? 0.92 : 0.985)) / natural);
     heroIn.style.setProperty("--fs", `${fs.toFixed(1)}px`);
     if (cap) cap.classList.toggle("solo", heroCta && !phone);
   };
@@ -553,7 +555,7 @@ export function startLook(root: HTMLElement): () => void {
     }
   }
   /** How far into the film hero-in Krovvi's first words land, as a part of its length (read off the film itself). */
-  const HERO_LANDS = 0.5;
+  const HERO_LANDS = 0.3;
   const arrive = () => {
     if (!heroScr || !heroV || heroScr.dataset.show !== "b") return false;
     const n = ++heroRun;
