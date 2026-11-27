@@ -552,6 +552,8 @@ export function startLook(root: HTMLElement): () => void {
       heroV.src = heroV.dataset.src;
     }
   }
+  /** How far into the film hero-in Krovvi's first words land, as a part of its length (read off the film itself). */
+  const HERO_LANDS = 0.5;
   const arrive = () => {
     if (!heroScr || !heroV || heroScr.dataset.show !== "b") return false;
     const n = ++heroRun;
@@ -569,6 +571,13 @@ export function startLook(root: HTMLElement): () => void {
     };
     heroV.onended = done;
     heroV.onerror = done;
+    /* the phone buzzes on the page as the message lands in it (HERO_LANDS: how far into the film that is) */
+    let buzzed = false;
+    heroV.ontimeupdate = () => {
+      if (buzzed || !live() || !(heroV.duration > 0) || heroV.currentTime / heroV.duration < HERO_LANDS) return;
+      buzzed = true;
+      if (heroNear) buzz();
+    };
     const pl = heroV.play();
     if (pl) pl.catch(done);
     /* a film that has not begun in four seconds is not waited for */

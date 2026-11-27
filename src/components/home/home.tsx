@@ -115,19 +115,21 @@ const SAID = [
 const FIRST_ASK = SAID.findIndex((x) => x.ask);
 
 /**
- * The whole picture: the apps those cards open, each the app's own page, and the app's own colour for its ground. In an
- * order that never puts two colours of one family side by side.
+ * The whole picture: the apps those cards open, each the app's own page as the phone opens it today, on a deep ground
+ * of the app's own colour (read off its page's top card). In an order that never puts two colours of one family side
+ * by side. An app whose page was not taken is left out, so the list is always what the pictures show.
  */
 export const APPS = [
-  { name: "page-money", title: "Money", line: "Your month, your bills, and what's left.", tone: "#0A7F8E" },
-  { name: "page-shopping", title: "Shopping", line: "Your wish lists: the photo, the price, the shop.", tone: "#D8402F" },
-  { name: "page-study", title: "Study", line: "Your exams, your notes, your cards.", tone: "#2D62E6" },
-  { name: "page-health", title: "Health", line: "Sleep, medicine, and how you feel.", tone: "#D8437B" },
-  { name: "page-habits-own", title: "Habits", line: "The small things you keep, day by day.", tone: "#7250EA" },
-  { name: "page-food", title: "Food", line: "Your day on a plate, and your water.", tone: "#259240" },
-  { name: "page-todo-own", title: "To-do", line: "Today, and what can wait.", tone: "#5B49F2" },
-  { name: "page-library", title: "Library", line: "Your recordings, files and photos, kept.", tone: "#E07B16" },
-];
+  { name: "page-money", title: "Money", line: "Your month, your bills, and what's left.", tone: "#1B8A57" },
+  { name: "page-health", title: "Health", line: "Your medicine, your sleep, and how you feel.", tone: "#C51F5B" },
+  { name: "page-study", title: "Study", line: "Your exams, your notes, your cards.", tone: "#B07A0A" },
+  { name: "page-entertainment", title: "Entertainment", line: "What you're watching, and what's next.", tone: "#7A2DB3" },
+  { name: "page-food", title: "Food", line: "Your day on a plate, and your kitchen.", tone: "#4C7A10" },
+  { name: "page-shopping", title: "Shopping", line: "Your wish lists: the photo, the price, the shop.", tone: "#C8590B" },
+  { name: "page-todo", title: "To-do", line: "Today, and what can wait.", tone: "#5E45E8" },
+  { name: "page-fitness", title: "Fitness", line: "Your steps, your training, your week.", tone: "#C51F5B" },
+  { name: "page-library", title: "Library", line: "Your recordings, notes, files and photos, kept.", tone: "#3545C4" },
+].filter((a) => hasStill(a.name));
 
 /**
  * The first screen brings itself in. These few lines stand right under the first screen in the page, so they run as
