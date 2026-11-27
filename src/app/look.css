@@ -84,7 +84,7 @@
    page is the costliest thing a frame can draw) */
 .cap.dark { color: #F5F5F7; -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(22,22,31,.84); box-shadow: 0 14px 36px -16px rgba(0,0,0,.7), 0 0 0 .5px rgba(255,255,255,.1), inset 0 .5px 0 rgba(255,255,255,.08); }
 .cap.small { height: 50px; }
-.js .cap:not(.in) { translate: -50% -96px; opacity: 0; }
+.js:not(.k-in) .cap { translate: -50% -96px; opacity: 0; }
 .cap-brand { display: flex; align-items: center; gap: 10px; padding-right: 12px; height: 44px; }
 .cap-brand .ktile { transition: transform .5s var(--pop); }
 .cap-brand:hover .ktile { transform: rotate(-8deg) scale(1.06); }
@@ -133,6 +133,9 @@
    that earlier moment (b), then the film over it (bv), then the first picture */
 .sc[data-show="b"] > .sc-b, .sc[data-show="bv"] > .sc-b, .sc[data-show="bv"] > .sc-v { opacity: 1; }
 .sc[data-show="b"] > .sc-b, .sc[data-show="bv"] > .sc-b { transition: none; }
+/* scripts off: the first picture, where the story has happened already */
+html:not(.js) .sc[data-show="b"] > .sc-b { opacity: 0; }
+html:not(.js) .sc[data-show="b"] > .sc-a { opacity: 1; }
 /* the film shows over its first moment as soon as it plays, so swapping never shows a gap */
 .sc[data-show="v"] > .sc-a { opacity: 1; transition: none; }
 .sc > .sc-v { transition: opacity .12s linear; }
@@ -204,7 +207,7 @@
 @media (max-width: 860px) {
   .cap { left: 10px; right: 10px; translate: none; justify-content: space-between; height: 54px; padding-left: 10px; }
   .cap.small { height: 50px; }
-  .js .cap:not(.in) { translate: 0 -96px; }
+  .js:not(.k-in) .cap { translate: 0 -96px; }
   .cap-links { display: none; }
   .getbig { height: 56px; padding: 0 26px; font-size: 18px; border-radius: 28px; }
   .ft { padding: 0 20px; }

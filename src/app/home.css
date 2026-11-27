@@ -30,7 +30,9 @@
 .hero { position: relative; z-index: 0; }
 .hero-in { position: relative; min-height: 100svh; padding: calc(78px + 2vh) 48px calc(var(--sheet) + 56px); display: flex; flex-direction: column; align-items: center; transform-origin: 50% 30%; will-change: transform; }
 .atitle { position: relative; z-index: 0; width: 100%; text-align: center; white-space: nowrap;
-  font-family: var(--display); font-weight: 800; font-size: var(--fs, 11vw); line-height: .86; letter-spacing: -.031em; color: var(--ink); }
+  font-family: var(--display); font-weight: 800; font-size: var(--fs, min(250px, calc((100vw - 96px) * .12655))); line-height: .86; letter-spacing: -.031em; color: var(--ink); }
+/* (the size before any script has measured it: the same sum the script does, so the name does not change size when
+   the script comes: the page's width less its side room, times how wide the name's face runs) */
 .atitle .ln { display: inline-block; white-space: nowrap; }
 /* what it is in one line, right under the name: a phone's (a computer has the line in its corner) */
 .aline { display: none; }
@@ -40,19 +42,30 @@
 /* the coloured word: each letter's box reaches past its ink, so no stroke (the f's bar, the d's top) is cut off */
 .atitle .ln:last-child .ch { padding: 0 .12em .06em; margin: 0 -.12em; background: linear-gradient(180deg, color-mix(in oklab, var(--k1) 80%, var(--k2)), var(--k2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :root[data-theme="mono"] .atitle .ln:last-child .ch { background: linear-gradient(180deg, #4A4A52, #131317); -webkit-background-clip: text; background-clip: text; }
-.js .atitle .ch { opacity: 0; transform: translateY(.42em) rotate(4deg); }
-.js .atitle.on .ch { opacity: 1; transform: none; transition: opacity .45s ease, transform .9s var(--calm); transition-delay: calc(var(--i) * 22ms); }
+/* the letters rise one after another once the first screen's own lines say so (the root's k-on). An animation, not a
+   transition: on a fast line the name's face is there before the stylesheet, so the state is set before the page is
+   first styled, and a transition would have nothing to start from */
+.js .atitle .ch { opacity: 0; }
+.js.k-on .atitle .ch { animation: chin .9s var(--calm) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes chin { from { opacity: 0; transform: translateY(.42em) rotate(4deg); } 50% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes linein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 /* the phone runs past the bottom of the first screen: the page is asking to be scrolled */
 .hero-ph { --ph: clamp(600px, 88svh, 900px); position: relative; z-index: 2; margin-top: calc(var(--fs, 130px) * -.15); }
-.js .hero-ph { opacity: 0; }
+/* it waits out of sight until the first screen's own lines say up (home.tsx FIRST_SCREEN), then it stands up: in the
+   round with a mouse, flat on a touch screen (below). The standing up holds only until it is done, so the lean toward
+   your pointer can take the phone over after it */
+.js:not(.k-up) .hero-ph { opacity: 0; }
 .hero-ph .dev { transform: perspective(1800px); will-change: transform; }
+.js.k-up .hero-ph .dev { animation: phstand 1.15s var(--calm) backwards; }
+@keyframes phstand { from { transform: perspective(1800px) translateY(16vh) rotateX(22deg) scale(.93); opacity: 0; } 30% { opacity: 1; } to { transform: perspective(1800px); opacity: 1; } }
+@keyframes phrise { from { transform: translateY(70px); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
 /* the line and the way in stand in the bottom corners of the first screen, whatever the phone's length */
 .asub, .acta { position: absolute; top: calc(100svh - 44px); translate: 0 -100%; }
 .asub { left: 48px; max-width: 360px; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.45; letter-spacing: -.012em; color: var(--soft); text-wrap: balance; }
 .acta { right: 48px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
 .js .asub, .js .acta { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .9s var(--calm); }
-.js .hero.ready .asub, .js .hero.ready .acta { opacity: 1; transform: none; }
-.js .hero.ready .acta { transition-delay: .08s; }
+.js.k-in .asub, .js.k-in .acta { opacity: 1; transform: none; }
+.js.k-in .acta { transition-delay: .08s; }
 /* the first phone is yours to use: Krovvi has just texted, and you answer by tapping one of its real answers */
 .hs { position: absolute; z-index: 6; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hs::before { content: ""; position: absolute; inset: -9px -6px; }
@@ -265,6 +278,7 @@
 /* ---------- a laptop ---------- */
 @media (max-width: 1180px) {
   .hero-in { padding-left: 32px; padding-right: 32px; }
+  .atitle { font-size: var(--fs, calc((100vw - 64px) * .12655)); }
   .asub { left: 32px; max-width: 260px; font-size: 16.5px; }
   .acta { right: 32px; }
   .say-in { column-gap: calc(var(--u) * 13 + 3vw); padding: 0 3vw; }
@@ -277,12 +291,12 @@
      one in your hand; the night sheet comes up over its lower part, where a new chat is still empty */
   .hero { overflow: clip; }
   .hero-in { min-height: 0; padding: 84px 16px 0; text-align: center; }
-  .atitle { white-space: normal; }
+  .atitle { white-space: normal; font-size: var(--fs, min(132px, calc((100vw - 32px) * .2067))); }
   .atitle .ln { display: block; }
   .hero-top { display: block; position: relative; z-index: 0; width: 100%; }
   .aline { display: block; max-width: 330px; margin: 14px auto 0; font-size: 17.5px; line-height: 1.34; letter-spacing: -.012em; color: var(--soft); text-wrap: balance; }
-  .js .aline { opacity: 0; transform: translateY(12px); transition: opacity .6s ease .25s, transform .9s var(--calm) .25s; }
-  .js .atitle.on ~ .aline { opacity: 1; transform: none; }
+  .js .aline { opacity: 0; }
+  .js.k-on .aline { animation: linein .9s var(--calm) .3s both; }
   .hero-ph { --ph: calc(min(86vw, 400px) / 428 * 900); order: 2; margin-top: 22px; margin-bottom: calc(var(--ph) * -.27 + var(--sheet)); }
   /* on a phone the top bar's button is the one way to get it, and the one line stands for the corner's */
   .asub, .acta { display: none; }
@@ -292,7 +306,7 @@
   .fr-head { padding: 11vh 20px 0; }
   .fr-h { font-size: clamp(52px, 15vw, 84px); }
   .fr-p { margin-top: 14px; max-width: 340px; font-size: 16.5px; }
-  .st { --ph: calc(min(86vw, 400px) / 428 * 900); display: flex; flex-direction: column; align-items: center; min-height: 560px; height: min(100svh, 880px); margin-top: 5vh; padding: 68px 0 0; overflow: hidden; }
+  .st { --ph: calc(min(86vw, 400px) / 428 * 900); display: flex; flex-direction: column; align-items: center; min-height: 690px; height: min(100svh, 880px); margin-top: 5vh; padding: 68px 0 0; overflow: hidden; }
   .st-side { width: 100%; align-items: center; gap: 0; }
   .st-bars { order: 1; align-self: stretch; margin: 0 18px; padding: 0; gap: 5px; border-radius: 0; background: none; box-shadow: none; }
   .st-bars button { flex: 1; height: 32px; padding: 0; border-radius: 0; }
@@ -307,7 +321,7 @@
   .st-h { font-size: clamp(36px, 10.4vw, 58px); line-height: .94; white-space: nowrap; }
   .st-l { margin: 10px auto 0; max-width: 330px; font-size: 15.5px; line-height: 1.4; text-wrap: balance; }
   .st-ph { flex: none; margin-top: 16px; }
-  .st::after { content: ""; position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--bg1) 0%, transparent), var(--bg1) 88%); }
+  .st::after { content: ""; position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 96px; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--bg1) 0%, transparent), var(--bg1) 88%); }
 
   .pl { padding: 9vh 0 calc(9vh + var(--sheet)); }
   .pl-head { flex-direction: column; align-items: flex-start; gap: 14px; }
@@ -366,8 +380,9 @@
 @supports (animation-timeline: view()) {
   @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
     /* each thing you said comes up into the chat as it enters the screen, its card a breath after its words */
-    .say-feed .say-tag, .say-feed .say-x, .say-ask > * { animation: comeup linear both; animation-timeline: view(); animation-range: entry 0% entry 62%; }
-    .say-feed .say-tag { animation-range: entry 0% entry 100%; }
+    .say-feed .say-tag, .say-feed .say-x, .say-ask > * { animation: comeup linear both; animation-timeline: view(); animation-range: entry 0px entry 250px; }
+    /* a line of words is short: it would be in place before it is seen, so it takes a little longer than its own height */
+    .say-feed .say-tag, .say-ask > * { animation-range: entry 0px entry 170px; }
     /* the name holds still and falls back as the phone comes up over it: the app in front of the name */
     .hero-top { position: sticky; top: 84px; animation: recede linear both; animation-timeline: scroll(root block); animation-range: 0px 330px; }
     /* the games: the one in the middle of the row stands whole, its neighbours a little back */
@@ -389,7 +404,8 @@
 /* On touch screens the phones stand flat: iPhone Safari can fail to draw a phone with a screen inside it when the phone
    is turned in 3D, so the tilt is for a mouse or trackpad only. */
 @media (hover: none), (pointer: coarse) {
-  .hero-ph .dev { transform: none !important; }
+  .hero-ph .dev { transform: none !important; animation: none !important; }
+  .js.k-up .hero-ph { animation: phrise 1s var(--calm) backwards; }
   .lt-turn { -webkit-box-reflect: none; }
 }
 /* scripts off, or not started after four seconds (shell.tsx takes .js off): the first of the friend's moments stands
@@ -402,7 +418,9 @@ html:not(.js) .sw:first-child .st-l { opacity: 1; transform: none; }
 html:not(.js) .st-ph .sc:first-child { visibility: visible; opacity: 1; transform: none; }
 html:not(.js) .pl-rail { overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) {
-  .js .atitle .ch, .js .asub, .js .acta, .js .hero-ph, .js .lt-p, .js .lt-cta, .js .lt-stage, .js .ap .ap-h, .js .ap .ap-p, .js .ap-names, .js .ap-dots, .js .ap-deck, .js .fade { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .js.k-up .hero-ph, .js.k-up .hero-ph .dev { animation: none !important; }
+  .js .atitle .ch, .js .aline { animation: none !important; }
+  .js .atitle .ch, .js .aline, .js .asub, .js .acta, .js .hero-ph, .js .lt-p, .js .lt-cta, .js .lt-stage, .js .ap .ap-h, .js .ap .ap-p, .js .ap-names, .js .ap-dots, .js .ap-deck, .js .fade { opacity: 1 !important; transform: none !important; transition: none !important; }
   .m > span { transition: none !important; transform: none !important; }
   .lt-turn { animation: none !important; }
   .st-ph, .st-ph .sc, .sn, .an p, .hs.nudge i { transition: none !important; animation: none !important; }

@@ -541,30 +541,17 @@ export function startLook(root: HTMLElement): () => void {
   /* Krovvi texts first while you watch: the chat stands as it was last night, then its check-in arrives (the film
      hero-in), and the answers are yours. Not for someone who has answered already, who asked for less motion, or in a
      colour the film was not taken in: they get the chat with the check-in in it at once. */
-  let heroPre: HTMLImageElement | null = null;
-  if (heroScr && heroV && !remembered && !reduce && hasFilmNamed("hero-in") && hasStillNamed("hero-in") && dirFor("hero-in", true) === S.theme) {
-    heroPre = new Image();
-    heroPre.className = "sc-b";
-    heroPre.alt = "";
-    heroPre.decoding = "async";
-    heroPre.sizes = "(max-width: 860px) 86vw, 420px";
-    setShot(heroPre, "hero-in");
-    heroV.dataset.film = "hero-in";
-    heroV.dataset.src = filmOf("hero-in");
-    heroV.preload = "auto";
-    heroV.src = heroV.dataset.src;
-  }
-  /** The chat as it was before the check-in, in the phone before it stands up: only if its picture has come by then. */
-  const before = async () => {
-    if (!heroPre || !heroScr) return;
-    await Promise.race([heroPre.decode().catch(() => {}), sleep(900)]);
-    if (!alive || answered || !heroPre.complete || !heroPre.naturalWidth) {
-      heroPre = null;
-      return;
+  /* The page comes with the chat before the check-in in the phone (data-show "b"), and the first screen's own lines
+     keep it so only for someone the film is for (home.tsx FIRST_SCREEN). The film is fetched as soon as this runs. */
+  if (heroScr && heroV && heroScr.dataset.show === "b") {
+    if (remembered || reduce || !hasFilmNamed("hero-in") || dirFor("hero-in", true) !== S.theme) heroScr.dataset.show = "a";
+    else {
+      heroV.dataset.film = "hero-in";
+      heroV.dataset.src = filmOf("hero-in");
+      heroV.preload = "auto";
+      heroV.src = heroV.dataset.src;
     }
-    heroScr.appendChild(heroPre);
-    heroScr.dataset.show = "b";
-  };
+  }
   const arrive = () => {
     if (!heroScr || !heroV || heroScr.dataset.show !== "b") return false;
     const n = ++heroRun;
@@ -614,34 +601,22 @@ export function startLook(root: HTMLElement): () => void {
 
   /* what the next parts fetch once the first screen has made its entrance (set below) */
   let afterEntrance = () => {};
-  /* The opening: the name rises letter by letter, the phone stands up in front of it, then the top bar drops in. */
+  /* The opening is the first screen's own: the name rises letter by letter, the phone stands up in front of it, the
+     top bar drops in, all from a few lines that stand right under the first screen in the page (home.tsx FIRST_SCREEN),
+     so none of it waits for this script. Here it is only made sure of (a page with no such lines), and what comes
+     after it is timed from when it began. */
   if (hero && title && heroPh) {
     (async () => {
-      await face();
+      const began = (window as Window & { __klIn?: number }).__klIn;
+      if (began === undefined) await face();
       if (!alive) return;
       layout(true);
-      await frame();
-      if (!alive) return;
-      title.classList.add("on");
-      await sleep(reduce ? 0 : 180);
-      /* in a colour of your own the phone waits for its picture in that colour (a moment at most), so purple never shows first */
-      const first = S.theme !== "purple" && heroScr ? $<HTMLImageElement>("img.sc-a", heroScr) : null;
-      if (first) await Promise.race([first.decode().catch(() => {}), sleep(1200)]);
-      await before();
-      if (!alive) return;
-      heroPh.style.opacity = "1";
-      /* it stands up in 3D on a computer; on a touch screen it rises flat */
-      if (!reduce && fine && heroDev)
-        heroDev.animate(
-          [{ transform: "perspective(1800px) translateY(16vh) rotateX(22deg) scale(.93)", opacity: 0 }, { offset: 0.3, opacity: 1 }, { transform: "perspective(1800px)", opacity: 1 }],
-          { duration: 1150, easing: CALM }
-        );
-      else if (!reduce) heroPh.animate([{ transform: "translateY(70px)", opacity: 0 }, { offset: 0.3, opacity: 1 }, { transform: "none", opacity: 1 }], { duration: 1000, easing: CALM });
-      await sleep(reduce ? 0 : 320);
-      hero.classList.add("ready");
-      cap?.classList.add("in");
+      de.classList.add("k-on");
+      if (began === undefined) await sleep(reduce ? 0 : 180);
+      de.classList.add("k-up", "k-in");
       kick();
-      await sleep(reduce ? 0 : 520);
+      /* the phone takes a little over a second to stand: what follows waits for that, however long ago it began */
+      await sleep(reduce ? 0 : Math.max(0, 1500 - (began === undefined ? 0 : performance.now() - began)));
       /* its check-in arrives as you watch; where there is no film of that, the phone buzzes as if it just had */
       if (!arrive()) {
         if (!remembered && heroNear) buzz();
@@ -652,7 +627,7 @@ export function startLook(root: HTMLElement): () => void {
       afterEntrance();
     })();
   } else {
-    cap?.classList.add("in");
+    de.classList.add("k-in");
   }
   if (document.fonts) {
     const fl = () => layout(true);

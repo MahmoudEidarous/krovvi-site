@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-import { filmUrl, frameOf, hasFilm, hasStill, SCREEN, sizeOf, stillSet, stillUrl } from "@/lib/app-shots";
+import { filmUrl, frameOf, hasFilm, hasStill, SCREEN, sizeOf, stillSet, stillUrl, THEMES } from "@/lib/app-shots";
 
 import { Device, Scene, Shot } from "../look/device";
 import { GetKrovvi, LookShell } from "../look/shell";
@@ -129,6 +129,38 @@ export const APPS = [
   { name: "page-library", title: "Library", line: "Your recordings, files and photos, kept.", tone: "#E07B16" },
 ];
 
+/**
+ * The first screen brings itself in. These few lines stand right under the first screen in the page, so they run as
+ * soon as it is read, long before the page's own script has come (on a mid phone on mobile data that script starts a
+ * second or more after the page first paints, and the first screen used to wait for it, empty). They wait for the
+ * name's own face, at most 700 ms, begin on a frame (so the page is styled by then), and wait for the phone's picture,
+ * at most 1.2 s more; then they let the name rise and the
+ * phone stand up (home.css does the moving; the three states are classes on the page's root: k-on, k-up, k-in, since
+ * the root is the one element a page's early lines may change before the framework takes the page over, and the first
+ * phone's screen, the other thing changed here, says so itself). Before that: your colour's pictures in the phone, if you picked one; the
+ * chat as you left it, if you answered Krovvi before; and where the check-in arrives as a film, the chat before it.
+ * COLOURS and ARRIVES say which colours the first phone was taken in and in which of them the check-in was filmed.
+ */
+const HERO_COLOURS = THEMES.filter((t) => hasStill("hero", t));
+const HERO_ARRIVES = THEMES.filter((t) => hasFilm("hero-in", t) && hasStill("hero-in", t));
+const FIRST_SCREEN = `(function(){var d=document,w=window,de=d.documentElement,t=d.getElementById('atitle'),p=d.getElementById('heroPh'),h=d.getElementById('top'),s=d.getElementById('heroScr');if(!t||!p||!h||!s)return;
+var C=${JSON.stringify(HERO_COLOURS)},A=${JSON.stringify(HERO_ARRIVES)},th=de.dataset.theme||'purple',less=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches,you=null;
+try{you=(JSON.parse(localStorage.getItem('kl-you')||'null')||{}).t||null}catch(e){}
+function into(im,name){var b='/app/'+th+'/'+name;im.dataset.shot=name;im.srcset=b+'.webp 804w, '+b+'@3x.webp 1206w';im.src=b+'.webp'}
+if(th!=='purple'&&C.indexOf(th)>=0){var ims=s.querySelectorAll('img[data-shot]');for(var i=0;i<ims.length;i++)into(ims[i],ims[i].dataset.shot)}
+var e=s.querySelector('img.sc-e');
+if(you&&e&&s.querySelector('.hs[data-pick="'+you+'"]')){if(C.indexOf(th)<0)th='purple';into(e,'hero-'+you+'-end');s.dataset.show='e'}
+else if(s.dataset.show==='b'&&(less||A.indexOf(th)<0))s.dataset.show='a';
+var seen=s.querySelector(s.dataset.show==='e'?'img.sc-e':s.dataset.show==='b'?'img.sc-b':'img.sc-a'),began=0;
+function up(){if(de.classList.contains('k-up'))return;de.classList.add('k-up');setTimeout(function(){de.classList.add('k-in')},340)}
+function go(){if(began)return;began=1;w.__klIn=performance.now();de.classList.add('k-on');
+var ok=function(){setTimeout(up,160)};if(seen&&!(seen.complete&&seen.naturalWidth)&&seen.decode){seen.decode().then(ok,ok);setTimeout(up,1200)}else ok()}
+function soon(){requestAnimationFrame(function(){requestAnimationFrame(go)})}
+try{d.fonts.load('800 100px '+getComputedStyle(t).fontFamily).then(soon,soon)}catch(x){soon()}
+setTimeout(soon,700);
+setTimeout(function(){if(!w.__kl&&s.dataset.show==='b')s.dataset.show='a'},6000);
+})();`;
+
 /** A title in lines, each rising from under its own edge. */
 function Rise({ lines }: { lines: string[] }) {
   return (
@@ -184,7 +216,11 @@ function Hero() {
         </div>
         <div className="hero-ph" id="heroPh">
           <Device>
-            <div className="sc on" id="heroScr" data-show="a">
+            <div className="sc on" id="heroScr" data-show={HERO_ARRIVES.includes("purple") ? "b" : "a"} suppressHydrationWarning>
+              {/* the chat before Krovvi's check-in: what the phone shows first where the check-in arrives as a film */}
+              {HERO_ARRIVES.includes("purple") && (
+                <img className="sc-b" src={stillUrl("hero-in")} srcSet={stillSet("hero-in")} sizes="(max-width: 860px) 86vw, 420px" alt="" width={SCREEN.w} height={SCREEN.h} fetchPriority="high" decoding="async" data-shot="hero-in" suppressHydrationWarning />
+              )}
               {hasStill("hero") && (
                 <img
                   className="sc-a"
@@ -197,10 +233,11 @@ function Hero() {
                   fetchPriority="high"
                   decoding="async"
                   data-shot="hero"
+                  suppressHydrationWarning
                 />
               )}
               <video className="sc-v" muted playsInline preload="none" aria-hidden="true" tabIndex={-1} />
-              <img className="sc-e" alt="" width={SCREEN.w} height={SCREEN.h} decoding="async" />
+              <img className="sc-e" alt="" width={SCREEN.w} height={SCREEN.h} decoding="async" suppressHydrationWarning />
               {PICKS.map((p) => {
                 const fr = frameOf(`hero-${p.id}`);
                 if (!fr) return null;
@@ -227,6 +264,7 @@ function Hero() {
         </div>
         <i className="shade" aria-hidden="true" />
       </div>
+      <script dangerouslySetInnerHTML={{ __html: FIRST_SCREEN }} />
     </section>
   );
 }
