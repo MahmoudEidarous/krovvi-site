@@ -229,6 +229,50 @@ function sceneAt(file) {
   return 0;
 }
 
+/**
+ * When a film's picture has become its last picture: the last moment any part of it still differs from the film's
+ * final frame (27 November 2026). Read at 30 frames a second from a small grey copy, block by block, so that a small
+ * change counts as much as a large one: the streak's chip in the chat's top row lights a moment after the reply and
+ * is a fiftieth of the screen, moves() reads the whole picture and does not see it, and for some films its list comes
+ * out of order (the simulator's films carry frames only when the screen changes, a few with times that go backwards).
+ * Found on `flame`: in ocean, coral and mono the film ended before the flame lit, in ocean before the last reply was
+ * whole, and the end picture then faded in over it.
+ */
+function settles(file) {
+  const w = 134;
+  const h = 290; // a third of the screen's points
+  const raw = execFileSync("ffmpeg", ["-v", "error", "-i", file, "-vf", `fps=30,scale=${w}:${h}:flags=area,format=gray`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 30 });
+  const n = w * h;
+  const frames = Math.floor(raw.length / n);
+  if (frames < 2) return 0;
+  const last = raw.subarray((frames - 1) * n, frames * n);
+  const B = 8; // a block of 8 by 8 of these is 24 by 24 points
+  for (let i = frames - 2; i >= 0; i -= 1) {
+    const f = raw.subarray(i * n, (i + 1) * n);
+    for (let by = 0; by + B <= h; by += B) {
+      for (let bx = 0; bx + B <= w; bx += B) {
+        let d = 0;
+        for (let y = by; y < by + B; y += 1) {
+          const o = y * w;
+          for (let x = bx; x < bx + B; x += 1) d += Math.abs(f[o + x] - last[o + x]);
+        }
+        if (d / (B * B) > 6) return (i + 1) / 30;
+      }
+    }
+  }
+  return 0;
+}
+
+/** The first frame a film carries at or after a moment. A cut asked from a still stretch begins on it: the films carry no frames while nothing moves. */
+function frameFrom(file, at) {
+  const times = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "frame=pts_time", "-of", "csv=p=0", file], { maxBuffer: 1 << 26 })
+    .toString()
+    .split("\n")
+    .map((t) => Number.parseFloat(t))
+    .filter((t) => Number.isFinite(t) && t >= at - 0.001);
+  return times.length ? Math.min(...times) : at;
+}
+
 async function film(file, name, how, cut = null) {
   const dur = probe(file);
   const { firstEnd, lastStart, stills } = moves(file);
@@ -247,6 +291,15 @@ async function film(file, name, how, cut = null) {
   if (how === "run") start = 0.2;
   let end = Math.min(dur, (lastStart ?? dur) + (cut ? 0.9 : 0.6));
   if (end - start < 1) end = dur;
+  // A whole screen's film ends only once its picture has settled, 0.4 s after (or where the raw film ends), so that it
+  // ends on its end picture. The cut begins on the first frame at or after `start` and runs for end - start from
+  // there, so that is where it is measured from. An exchange's film has no end picture and is cut as it always was.
+  if (!cut) {
+    const settled = settles(file);
+    const shown = frameFrom(file, start) + (end - start);
+    const wanted = Math.min(dur, settled + 0.4);
+    if (settled > 0 && shown < wanted - 0.03) end += wanted - shown;
+  }
   // an exchange's film is the same cut as its picture, so the one lies exactly over the other
   const crop = cut ? `crop=${cut.width}:${cut.h}:0:${cut.y},` : "";
   ffmpeg(["-ss", String(start), "-to", String(end), "-i", file, "-vf", `${crop}fps=30,scale=${W2}:-2:flags=lanczos,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", cut ? "20" : "23", "-profile:v", "high", "-movflags", "+faststart", "-an", join(OUT, `${name}.mp4`)]);
