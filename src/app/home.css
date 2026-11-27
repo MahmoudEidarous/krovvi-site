@@ -354,7 +354,7 @@
   /* each exchange says what it is, in the chat's own quiet way */
   .say-tag { display: flex; align-items: baseline; gap: 8px; padding: 0 calc(var(--u) * 20) calc(var(--u) * 6); font-size: 13.5px; color: var(--soft); }
   .say-tag b { font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
-  /* a phone shows the marked ones: the chat is the page there, at the app's own size, and six is a full scroll */
+  /* a phone shows the marked ones: the chat is the page there, at the app's own size, and five is a full scroll */
   .say-feed li:not([data-m]):not(.say-ask) { display: none; }
   .say-ask { display: block; padding: calc(var(--u) * 34) calc(var(--u) * 22) calc(var(--u) * 4); text-align: center; }
   .say-ask b { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(44px, 13vw, 76px); line-height: .92; letter-spacing: -.03em; color: var(--ink); }
@@ -374,6 +374,9 @@
   .ap-dots { margin: 0; gap: 6px; justify-content: center; }
   .ap-dots li { width: 20px; height: 5px; padding: 0; border-radius: 3px; font-size: 0; background: rgba(255,255,255,.32); }
   .ap-dots li.on { width: 34px; background: #fff; }
+  /* a mark is thin, a finger is not: each takes a touch from well above and below itself */
+  .ap-dots li { position: relative; }
+  .ap-dots li::before { content: ""; position: absolute; inset: -15px -3px; }
   /* the card in front is nearly as wide as the page in your hand, so its words read; it goes down past the foot of
      the part, as a card too long for the table */
   .ap-deck { --ch: calc(min(72vw, 330px) * 2); --peek: 20px; grid-column: 1; grid-row: 2; align-self: start; margin: 18px 0 0 calc(var(--peek) * 1.5); touch-action: pan-y; }
