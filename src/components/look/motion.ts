@@ -736,7 +736,8 @@ export function startLook(root: HTMLElement): () => void {
   if (st && stPh && SCR.length) {
     parts.push({
       write(dt) {
-        if (ST.at < 0 || !ST.seen || ST.held) return false;
+        /* someone who asked for less motion moves through the moments by their own taps: nothing goes on by itself */
+        if (ST.at < 0 || !ST.seen || ST.held || reduce) return false;
         const sc = SCR[ST.at];
         const v = filmIn(sc);
         const show = sc.dataset.show;
@@ -1173,6 +1174,9 @@ export function startLook(root: HTMLElement): () => void {
     };
     on(apDeck, "pointerup", drop);
     on(apDeck, "pointercancel", drop);
+    /* a finger that comes off outside the deck has still come off */
+    on(window, "pointerup", drop);
+    on(window, "pointercancel", drop);
     watch((es) => es.forEach((e) => {
       DK.seen = e.intersectionRatio >= 0.5;
       if (DK.seen) kick();
