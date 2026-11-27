@@ -133,6 +133,14 @@
    that earlier moment (b), then the film over it (bv), then the first picture */
 .sc[data-show="b"] > .sc-b, .sc[data-show="bv"] > .sc-b, .sc[data-show="bv"] > .sc-v { opacity: 1; }
 .sc[data-show="b"] > .sc-b, .sc[data-show="bv"] > .sc-b { transition: none; }
+/* The first picture lies under the earlier moment and the film from the start, already drawn, and is only uncovered
+   when the film ends: the earlier moment goes at once and the film fades over a picture equal to its last frame. So
+   no picture is drawn for the first time late (a browser counts a picture's first drawing as the page's largest
+   paint, and a fade at the film's end was being counted at 6.9 seconds). */
+.sc[data-show="b"] > .sc-a, .sc[data-show="bv"] > .sc-a { opacity: 1; transition: none; }
+.sc > .sc-b { z-index: 1; }
+.sc[data-show="bv"] > .sc-v { z-index: 2; }
+.sc:not([data-show="b"]):not([data-show="bv"]) > .sc-b { display: none; }
 /* scripts off: the first picture, where the story has happened already */
 html:not(.js) .sc[data-show="b"] > .sc-b { opacity: 0; }
 html:not(.js) .sc[data-show="b"] > .sc-a { opacity: 1; }

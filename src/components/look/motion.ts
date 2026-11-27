@@ -694,7 +694,7 @@ export function startLook(root: HTMLElement): () => void {
      Low Power Mode plays none: the moment's last picture stands, and the marks still move on). */
   const ST_REST = 1900;
   const ST_STILL = 5600;
-  const ST = { at: -1, seen: false, held: false, played: false, t: 0, rest: 0, wait: 0, key: "" };
+  const ST = { at: -1, seen: false, held: false, played: false, t: 0, rest: 0, wait: 0, key: "", last: 0 };
   const hlTo = (i: number) => {
     const b = TABS[i];
     if (!stHl || !b) return;
@@ -746,9 +746,16 @@ export function startLook(root: HTMLElement): () => void {
   };
   if (st && stPh && SCR.length) {
     parts.push({
-      write(dt) {
+      write() {
         /* someone who asked for less motion moves through the moments by their own taps: nothing goes on by itself */
-        if (ST.at < 0 || !ST.seen || ST.held || reduce) return false;
+        if (ST.at < 0 || !ST.seen || ST.held || reduce) {
+          ST.last = 0;
+          return false;
+        }
+        /* time by the clock, not by frames: a phone that draws few frames must not wait longer for the next moment */
+        const now = performance.now();
+        const dt = ST.last ? Math.min(250, now - ST.last) : 0;
+        ST.last = now;
         const sc = SCR[ST.at];
         const v = filmIn(sc);
         const show = sc.dataset.show;
@@ -1073,7 +1080,7 @@ export function startLook(root: HTMLElement): () => void {
   };
   /* On a phone nothing is dealt by the scroll (script that follows a phone's scroll trails behind it and shakes): the
      deck deals itself while it is seen, a tap deals the next, and a finger drawn across it moves the cards themselves. */
-  const DK = { to: 0, from: 0, t: 1, dur: 780, seen: false, idle: 0, wait: 2600, down: false, drag: false, x0: 0, p0: 0, lx: 0, lt: 0, v: 0, dropped: 0 };
+  const DK = { to: 0, from: 0, t: 1, dur: 780, seen: false, idle: 0, wait: 2600, down: false, drag: false, x0: 0, p0: 0, lx: 0, lt: 0, v: 0, dropped: 0, last: 0 };
   const DK_EVERY = 3300;
   const dealTo = (i: number, yours?: boolean) => {
     const to = ((i % M) + M) % M;
@@ -1110,10 +1117,13 @@ export function startLook(root: HTMLElement): () => void {
             AP.pos = DK.from + (DK.to - DK.from) * (1 - Math.pow(1 - DK.t, 3.2));
             more = DK.t < 1;
           } else if (DK.seen && !DK.down && !reduce) {
-            DK.idle += dt;
+            /* the wait before it deals by itself is counted by the clock, not by frames */
+            const now = performance.now();
+            DK.idle += DK.last ? Math.min(250, now - DK.last) : 0;
+            DK.last = now;
             if (DK.idle >= DK.wait) dealTo(Math.round(AP.pos) + 1);
             more = true;
-          }
+          } else DK.last = 0;
         }
         const key = AP.pos.toFixed(4);
         if (key !== AP.key) {

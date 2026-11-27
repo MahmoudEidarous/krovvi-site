@@ -54,11 +54,15 @@
 /* it waits out of sight until the first screen's own lines say up (home.tsx FIRST_SCREEN), then it stands up: in the
    round with a mouse, flat on a touch screen (below). The standing up holds only until it is done, so the lean toward
    your pointer can take the phone over after it */
-.js:not(.k-up) .hero-ph { opacity: 0; }
+/* (hidden, and everything in it with it: a screen inside says it is visible on its own, and would stand in the air
+   before its phone) */
+.js:not(.k-up) .hero-ph, .js:not(.k-up) .hero-ph * { visibility: hidden !important; }
 .hero-ph .dev { transform: perspective(1800px); will-change: transform; }
 .js.k-up .hero-ph .dev { animation: phstand 1.15s var(--calm) backwards; }
-@keyframes phstand { from { transform: perspective(1800px) translateY(16vh) rotateX(22deg) scale(.93); opacity: 0; } 30% { opacity: 1; } to { transform: perspective(1800px); opacity: 1; } }
-@keyframes phrise { from { transform: translateY(70px); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
+/* (they begin a hair above nothing, not at nothing: a browser does not count a picture first drawn at no opacity
+   at all, and the phone's picture is the largest thing on the first screen) */
+@keyframes phstand { from { transform: perspective(1800px) translateY(16vh) rotateX(22deg) scale(.93); opacity: .01; } 30% { opacity: 1; } to { transform: perspective(1800px); opacity: 1; } }
+@keyframes phrise { from { transform: translateY(70px); opacity: .01; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
 /* the line and the way in stand in the bottom corners of the first screen, whatever the phone's length */
 .asub, .acta { position: absolute; top: calc(100svh - 44px); translate: 0 -100%; }
 .asub { left: 48px; max-width: 360px; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.45; letter-spacing: -.012em; color: var(--soft); text-wrap: balance; }
@@ -89,6 +93,8 @@
 /* the stage: the moment's words and its tabs on one side, the phone on the other */
 .st { --ph: clamp(520px, 84svh, 900px); position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(32px, 6vw, 110px); padding: 9vh max(8vw, calc(50% - 590px)) 9vh max(7vw, calc(50% - 600px)); }
 .st-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(26px, 5vh, 54px); }
+/* the stage is a player: a finger held on it holds the moment, so its words are not picked up as text */
+.st { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .st-words { order: 1; position: relative; width: 100%; height: calc(clamp(54px, 6.4vw, 112px) * 1.84 + 24px + clamp(18px, 1.45vw, 22px) * 2.9); }
 .sw { position: absolute; left: 0; top: 0; right: 0; visibility: hidden; transition: visibility 0s .5s; }
 .sw.on { visibility: visible; transition: none; }
@@ -424,6 +430,8 @@ html:not(.js) .pl-rail { overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) {
   .js.k-up .hero-ph, .js.k-up .hero-ph .dev { animation: none !important; }
   .js .atitle .ch, .js .aline { animation: none !important; }
+  .js .hero-ph { visibility: visible !important; }
+  .js .hero-ph .sc.on, .js .hero-ph .sc.on > *, .js .hero-ph .dev, .js .hero-ph .dev > * { visibility: visible !important; }
   .js .atitle .ch, .js .aline, .js .asub, .js .acta, .js .hero-ph, .js .lt-p, .js .lt-cta, .js .lt-stage, .js .ap .ap-h, .js .ap .ap-p, .js .ap-names, .js .ap-dots, .js .ap-deck, .js .fade { opacity: 1 !important; transform: none !important; transition: none !important; }
   .m > span { transition: none !important; transform: none !important; }
   .lt-turn { animation: none !important; }

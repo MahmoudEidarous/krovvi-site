@@ -82,7 +82,7 @@ try {
         const hi = document.getElementById('heroIn'); if (!hi || getComputedStyle(hi).display !== 'flex' || !getComputedStyle(document.documentElement).getPropertyValue('--k1')) return requestAnimationFrame(look);
         const ch = document.querySelector('#atitle .ch'); if (ch && Number(getComputedStyle(ch).opacity) > 0.5) seen('name');
         const last = document.querySelector('#atitle .ln:last-child .ch:last-child'); if (last && Number(getComputedStyle(last).opacity) > 0.9) seen('nameWhole');
-        const ph = document.getElementById('heroPh'); if (ph && Number(getComputedStyle(ph).opacity) > 0.5) seen('phone');
+        const ph = document.getElementById('heroPh'); if (ph) { const pc = getComputedStyle(ph); if (pc.visibility !== 'hidden' && Number(pc.opacity) > 0.5) seen('phone'); }
         const im = document.querySelector('#heroScr img'); if (im && im.complete && im.naturalWidth) seen('phonePicture');
         if (window.__kl) seen('script');
         const cap = document.getElementById('cap'); if (cap && Number(getComputedStyle(cap).opacity) > 0.5) seen('topBar');
@@ -91,7 +91,7 @@ try {
       };
       requestAnimationFrame(look);
       new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.name === 'first-paint') T.firstPaint = Math.round(e.startTime); if (e.name === 'first-contentful-paint') T.firstContent = Math.round(e.startTime); })).observe({ type: 'paint', buffered: true });
-      new PerformanceObserver((l) => l.getEntries().forEach((e) => { T.largest = Math.round(e.startTime); })).observe({ type: 'largest-contentful-paint', buffered: true });
+      new PerformanceObserver((l) => l.getEntries().forEach((e) => { T.largest = Math.round(e.startTime); (T.largestWas = T.largestWas || []).push([Math.round(e.startTime), Math.round(e.size), e.element ? (e.element.tagName + '.' + String(e.element.className).slice(0, 24) + (e.element.dataset && e.element.dataset.shot ? ' ' + e.element.dataset.shot : '')) : '?']); })).observe({ type: 'largest-contentful-paint', buffered: true });
     })();`,
   });
   const t0 = Date.now();
@@ -109,6 +109,7 @@ try {
   const order = ["firstPaint", "firstContent", "name", "nameWhole", "phone", "phonePicture", "topBar", "script", "largest"];
   console.log(`${net}, processor slowed ${cpu} times, ${width} wide:`);
   for (const k of order) console.log(`  ${k.padEnd(13)} ${T[k] === undefined ? "never" : `${T[k]} ms`}`);
+  if (T.largestWas) console.log(`  largest, each candidate (ms, size, what): ${JSON.stringify(T.largestWas)}`);
   ws.close();
 } finally {
   chrome.kill("SIGKILL");
