@@ -437,6 +437,8 @@ html:not(.js) .pl-rail { overflow-x: auto; }
   .js .hero-ph .sc.on, .js .hero-ph .sc.on > *, .js .hero-ph .dev, .js .hero-ph .dev > * { visibility: visible !important; }
   .js .atitle .ch, .js .aline, .js .asub, .js .acta, .js .hero-ph, .js .lt-p, .js .lt-cta, .js .lt-stage, .js .ap .ap-h, .js .ap .ap-p, .js .ap-names, .js .ap-dots, .js .ap-deck, .js .fade { opacity: 1 !important; transform: none !important; transition: none !important; }
   .m > span { transition: none !important; transform: none !important; }
+  /* an app's name is put away by moving it out of its own line; with nothing moved, only the one in front is seen */
+  .an:not(.on) { visibility: hidden; }
   .lt-turn { animation: none !important; }
   .st-ph, .st-ph .sc, .sn, .an p, .hs.nudge i { transition: none !important; animation: none !important; }
   .js .st-ph { opacity: 1 !important; transform: none !important; }
