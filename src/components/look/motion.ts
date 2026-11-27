@@ -1124,6 +1124,10 @@ export function startLook(root: HTMLElement): () => void {
             if (DK.idle >= DK.wait) dealTo(Math.round(AP.pos) + 1);
             more = true;
           } else DK.last = 0;
+          /* while it is seen and no finger is on it, the frames go on: a deal that has just ended must be followed by
+             the wait for the next one (the loop used to stop on a deal's last frame, and the deck then stood still
+             until something else woke it) */
+          if (DK.seen && !DK.down && !reduce) more = true;
         }
         const key = AP.pos.toFixed(4);
         if (key !== AP.key) {
@@ -1178,6 +1182,7 @@ export function startLook(root: HTMLElement): () => void {
     const drop = () => {
       if (!DK.down) return;
       DK.down = false;
+      kick();
       if (!DK.drag) return;
       DK.drag = false;
       DK.dropped = performance.now();
